@@ -3,371 +3,1227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sprite Vault — todos os sprites de Pokémon</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<title>Montanhas e Ravinas — Geografia em expedição</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#0e1117;--card:#171b25;--card2:#202635;--linha:#2c3447;--txt:#edf0f7;--fraco:#8d97ad;--ouro:#ffcc33;--agua:#4fd1c5}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-button,input,select{font:inherit;color:inherit}
-button,select{background:var(--card2);border:1px solid var(--linha);border-radius:10px;padding:8px 12px;cursor:pointer}
-button:hover{border-color:var(--agua)}
-button.on{background:var(--ouro);border-color:var(--ouro);color:#17130a;font-weight:700}
-:focus-visible{outline:2px solid var(--agua);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;background:#0e1117f2;border-bottom:1px solid var(--linha);padding:10px 14px}
-.topo,.filtros{display:flex;gap:8px;align-items:center;max-width:1200px;margin:0 auto}
-.filtros{margin-top:8px;overflow-x:auto;padding-bottom:2px}
-.filtros>*{flex:0 0 auto}
-h1{font:800 18px ui-monospace,Menlo,Consolas,monospace;color:var(--ouro);white-space:nowrap;display:flex;gap:8px;align-items:center}
-h1 img{width:28px;height:28px}
-#busca{flex:1;min-width:0;background:var(--card);border:1px solid var(--linha);border-radius:10px;padding:9px 12px}
-main{max-width:1200px;margin:0 auto;padding:14px}
-#info{color:var(--fraco);margin-bottom:10px;font-size:13px}
-#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
-.mon{min-width:0;background:var(--card);border:1px solid var(--linha);border-radius:14px;padding:8px;text-align:center;content-visibility:auto;contain-intrinsic-size:150px}
-.mon:hover{background:var(--card2);transform:translateY(-2px)}
-.mon .img{height:96px;display:flex;align-items:center;justify-content:center}
-.mon img{width:100%;max-width:96px;height:96px;object-fit:contain}
-.mon small{color:var(--fraco);font-family:ui-monospace,monospace;display:block}
-.mon b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pixel{image-rendering:pixelated}
-.sem{color:var(--fraco);font-size:11px}
-dialog{background:var(--bg);color:var(--txt);border:1px solid var(--linha);border-radius:16px;margin:auto}
-dialog::backdrop{background:#000c}
-#ficha{width:min(1100px,100vw);max-width:100vw;height:min(94dvh,1000px);max-height:100dvh;overflow:auto}
-.cab{position:sticky;top:0;z-index:3;background:var(--bg);padding:12px;border-bottom:1px solid var(--linha)}
-.linha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.rolar{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-.rolar>*{flex:0 0 auto;font-size:13px;padding:6px 10px}
-.rolar:empty{display:none}
-#titulo{flex:1;font-size:19px;min-width:0}
-.tipo{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;margin-right:4px;color:#fff;font-weight:600}
-#corpo{padding:12px}
-h2{font-size:14px;margin:18px 0 8px;color:var(--agua)}
-.sprites{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
-.sp{padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sp img{width:100%;height:120px;object-fit:contain}
-.sp span{font-size:12px;color:var(--fraco)}
-.fundo-xadrez .palco{background:repeating-conic-gradient(#222938 0 25%,#1a202d 0 50%) 0/20px 20px}
-.fundo-claro .palco{background:#e9edf5}
-.fundo-escuro .palco{background:#07090d}
-.fundo-verde .palco{background:#00b140}
-.palco{border-radius:8px;width:100%}
-model-viewer{width:100%;height:min(380px,55dvh);--poster-color:transparent}
-#aviso3d{font-size:13px;color:var(--fraco);margin-top:6px}
-#zoom{width:min(640px,96vw);padding:12px;text-align:center}
-#zoom .palco{height:min(60dvh,520px);display:flex;align-items:center;justify-content:center;overflow:auto}
-#zoomImg{height:75%;width:90%;object-fit:contain}
-#zoom .linha{justify-content:center;margin-top:10px}
-footer{color:var(--fraco);font-size:12px;text-align:center;padding:24px 14px}
-@media(max-width:560px){h1 span{display:none}#grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sprites{grid-template-columns:repeat(2,minmax(0,1fr))}#ficha{height:100dvh;border-radius:0;margin:0}}
+:root{--azul:#1E3A8A;--verde:#10B981;--terra:#D97706;--papel:#F8FAFC;--curva:#E2E8F0;--tinta:#0f172a;--cinza:#475569}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--tinta);background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke='%23E2E8F0' stroke-width='1.5'%3E%3Cpath d='M60 90c40-60 120-30 110 30s-90 90-120 40S40 120 60 90zM40 80c60-100 190-50 165 55S70 270 28 190 10 130 40 80zM250 260c50-40 120 0 90 55s-100 55-110 10 0-50 20-65zM225 240c80-70 200 0 150 95s-170 90-180 15 0-85 30-110zM-20 330c60-30 110 20 90 90M300-10c-30 70 40 130 120 90'/%3E%3C/svg%3E")}
+header{background:var(--azul);color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px}
+.logo{color:#fff;font-weight:800;font-size:1.15rem;text-decoration:none}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav a,nav button{color:#fff;background:#ffffff1f;border:0;border-radius:8px;padding:6px 12px;text-decoration:none;font:inherit;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:.2em 0 .5em;color:var(--azul)}
+h2{color:var(--azul);margin:1.2em 0 .5em;font-size:1.25rem}
+.cartao{background:#fff;border:1px solid var(--curva);border-radius:16px;padding:18px;box-shadow:0 2px 8px #0f172a0d;margin-bottom:14px}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.grade .cartao{margin:0;display:flex;flex-direction:column;gap:8px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:600 1rem system-ui;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.verde{background:#047857}.btn.terra{background:#b45309}.btn.claro{background:#eef2ff;color:var(--azul)}.btn.perigo{background:#b91c1c}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+input[type=checkbox],input[type=radio]{width:auto}input[type=range]{padding:0;accent-color:var(--verde)}
+label{display:block;font-weight:600;margin:10px 0 4px}label.linha{font-weight:400}
+.pequeno{color:var(--cinza);font-size:.9rem}
+.avatar{display:inline-block;font-size:1.8rem;padding:6px 12px;border-radius:99px}
+.selo{background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600;display:inline-block}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.abas a{padding:8px 14px;border-radius:10px;background:#fff;border:1px solid var(--curva);text-decoration:none;color:var(--azul);font-weight:600}.abas a.ativa{background:var(--azul);color:#fff}
+@media(min-width:860px){.painel{display:grid;grid-template-columns:200px 1fr;gap:22px}.painel .abas{flex-direction:column;flex-wrap:nowrap}}
+.alternativas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.alternativas button{background:#fff;border:2px solid var(--curva);border-radius:12px;padding:18px;font:600 1.05rem system-ui;cursor:pointer;color:var(--tinta)}
+.alternativas button:hover,.alternativas button.sel{border-color:var(--verde);background:#ecfdf5}
+.mapa{height:min(55vh,420px);border-radius:12px;background:#cbd5e1;z-index:0}
+.montanha{position:relative;height:90px;background:linear-gradient(#dbeafe,#fff);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.montanha svg{position:absolute;inset:0;width:100%;height:100%}
+.alpinista{position:absolute;font-size:1.7rem;transition:left .8s,bottom .8s;transform:translateX(-50%)}
+.ravina{background:#431407;color:#ffedd5;border-radius:12px;padding:14px;margin-bottom:12px;animation:cair .5s}
+@keyframes cair{from{transform:translateY(-30px);opacity:0}}
+.barra{height:14px;background:var(--curva);border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);transition:width .6s}
+.ponte{display:flex;gap:4px;margin:4px 0 10px}.ponte i{flex:1;height:18px;border:1px dashed #94a3b8;border-radius:4px}.ponte i.on{background:#92400e;border:0}
+.certo{border-left:8px solid var(--verde)}.errado{border-left:8px solid var(--terra)}
+.codigo{font:800 clamp(2.4rem,10vw,5rem) ui-monospace,monospace;letter-spacing:.1em;color:var(--terra);text-align:center}
+.fichas{display:flex;gap:8px;flex-wrap:wrap}.fichas span{background:#eef2ff;border-radius:99px;padding:6px 14px;font-weight:600}
+.tabela{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--curva)}
+#aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:10px;display:none;max-width:90vw;z-index:2000}
+.boneco{display:inline-block;line-height:0;vertical-align:middle}
+.editor{display:grid;gap:16px;grid-template-columns:150px 1fr}.previa{text-align:center;background:linear-gradient(#bae6fd 65%,#65a30d 65%);border-radius:14px;padding:10px;margin-bottom:8px}
+.pecas{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.peca .linha{gap:6px}.valor{min-width:100px;text-align:center}
+.cor{width:28px;height:28px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer}.cor.sel{border:3px solid var(--tinta);transform:scale(1.15)}
+.seta{border:0;background:#eef2ff;color:var(--azul);border-radius:8px;padding:5px 10px;cursor:pointer}
+@media(max-width:520px){.editor{grid-template-columns:1fr}}
+.campo{position:relative;height:min(62vh,460px);min-height:320px;overflow:hidden;border-radius:14px;margin:8px 0;touch-action:manipulation;cursor:pointer;user-select:none}
+.fundo svg{position:absolute;inset:0;width:100%;height:100%}
+.zonas~.clima{z-index:120}.objeto{position:absolute;transform:translate(-50%,-80%);font-size:2.2rem;pointer-events:none}
+.jogador{position:absolute;transform:translate(-50%,-90%);display:flex;flex-direction:column;align-items:center;transition:left .9s linear,top .9s linear;line-height:1.2}
+.jogador.eu{transition:none}.jogador.removivel{cursor:pointer}.jogador.andando .corpo{animation:passo .35s infinite alternate}
+@keyframes passo{from{transform:rotate(-6deg)}to{transform:translateY(-4px) rotate(6deg)}}
+.nome{background:#0f172acc;color:#fff;border-radius:99px;padding:0 8px;font-size:.75rem;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.eu .nome{background:#b45309}
+.balao{background:#fff;border-radius:12px;padding:0 6px;font-size:1.3rem;box-shadow:0 1px 5px #0004}
+.gestos button{font-size:1.5rem;background:#fff;border:1px solid var(--curva);border-radius:12px;padding:4px 10px;cursor:pointer}
+.confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1900}.confete i{position:absolute;top:-20px;width:9px;height:15px;animation:chover linear forwards}
+@keyframes chover{to{transform:translateY(110vh) rotate(900deg)}}
+.podio{display:flex;justify-content:center;align-items:flex-end;gap:10px;text-align:center;margin:12px 0}
+.lugar{display:flex;flex-direction:column;align-items:center;flex:1;max-width:200px;min-width:0;overflow-wrap:anywhere;animation:subir .6s backwards}
+.degrau{width:100%;background:var(--azul);border-radius:10px 10px 0 0;font-size:2.2rem;display:flex;align-items:center;justify-content:center;height:70px}
+.l0{animation-delay:1s}.l0 .degrau{height:120px;background:#ca8a04}.l1{animation-delay:.5s}.l1 .degrau{height:92px;background:#64748b}.l2 .degrau{background:#92400e}
+@keyframes subir{from{transform:translateY(60px);opacity:0}}
+.paisagem{display:block;max-width:520px;margin:0 auto 12px}.paisagem svg{display:block;width:100%;border-radius:12px}.mini{max-width:200px;margin:0}
+.qr{display:block;width:min(100%,260px)}.qr svg{display:block;width:100%;border-radius:8px}
+.entrada{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.combo{background:#ea580c;color:#fff}
+.alpinista .boneco svg{width:auto;height:45px}
+.trilha{display:flex;flex-direction:column-reverse;gap:0;max-width:520px;margin:auto}
+.fase{display:flex;gap:12px;align-items:center;position:relative;padding:12px;margin-bottom:26px;background:#fff;border:2px solid var(--curva);border-radius:16px;width:82%}
+.fase:nth-child(even){align-self:flex-end}.fase:not(:last-child)::after{content:'';position:absolute;top:-28px;left:50%;height:28px;border-left:4px dashed var(--terra)}
+.fase.feita{border-color:var(--verde);background:#ecfdf5}.fase.atual{border-color:var(--terra);box-shadow:0 0 0 4px #fde68a}.fase.trancada{opacity:.55}.fase .icone{font-size:2rem}.fase>div{flex:1}
+body.telao header,body.telao .abas,body.telao .fora-telao{display:none!important}body.telao main{max-width:none;font-size:1.35rem}body.telao .codigo{font-size:clamp(4rem,13vw,10rem)}body.telao .qr{width:min(40vw,380px)}body.telao .campo{height:55vh;max-height:none}body.telao table{font-size:1.5rem}
+.jogador .corpo.dancar{animation:dancar .4s infinite alternate}.jogador .corpo.girar{animation:girar .8s infinite linear}
+@keyframes dancar{from{transform:skewX(-14deg) translateY(0)}to{transform:skewX(14deg) translateY(-14px)}}@keyframes girar{to{transform:rotateY(360deg)}}
+.item{position:absolute;transform:translate(-50%,-50%);font-size:1.4rem;pointer-events:none;z-index:50}
+.clima{position:absolute;inset:0;pointer-events:none;z-index:120;overflow:hidden}.clima i{position:absolute;top:-10%;animation:chover2 linear infinite}
+@keyframes chover2{to{top:105%}}
+.clima.raios{animation:raio 4s infinite}@keyframes raio{0%,91%,95%,100%{background:#0f172a33}93%{background:#ffffffcc}}
+.zonas{position:absolute;inset:48% 0 0 0;display:flex;pointer-events:none}.zonas div{flex:1;border:3px dashed #fff;background:#ffffff26;color:#fff;font-weight:800;font-size:2rem;text-align:center;text-shadow:0 1px 4px #000}.zonas div.boa{background:#10b981aa}.zonas div.ma{background:#b91c1c77}
+.chefe{display:flex;gap:14px;align-items:center}.vida i{background:#dc2626}
+.corda{position:relative;height:40px;background:linear-gradient(90deg,#ef4444 50%,#3b82f6 50%) center/100% 8px no-repeat}.corda span{position:absolute;transform:translateX(-50%);font-size:1.8rem;transition:left 1s}
+.evento{background:#0ea5e9;color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:12px;animation:cair .5s}
+.alternativas button.cortada{opacity:.35;text-decoration:line-through}
+.sorteado{position:fixed;inset:0;background:#0f172ae6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:1800;font-size:2rem;text-align:center;padding:20px}
+.mundo svg{display:block;width:100%;background:#e0f2fe;border-radius:12px;padding:6px}.figurinha.falta{opacity:.45;text-align:center;font-size:2rem}
+/* vida dos bonecos */
+.boneco .olhos{transform-box:fill-box;transform-origin:center;animation:piscar 4.5s infinite}@keyframes piscar{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.1)}}
+.boneco .cabeca{animation:respirar 2.4s ease-in-out infinite}@keyframes respirar{50%{transform:translateY(.9px)}}
+.boneco .pet{animation:quicar 1.3s ease-in-out infinite}@keyframes quicar{50%{transform:translateY(-1.8px)}}.boneco .pet3{animation:none}
+.boneco .voa{animation:flutuar 1.8s ease-in-out infinite}@keyframes flutuar{50%{transform:translateY(-3px)}}
+.boneco .asa{transform-box:fill-box;transform-origin:100% 70%;animation:bater .5s ease-in-out infinite alternate}.boneco .asa.d{transform-origin:0 70%;animation-name:bater2}
+@keyframes bater{from{transform:rotate(12deg)}to{transform:rotate(-16deg)}}@keyframes bater2{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+.boneco .rabo{transform-box:fill-box;transform-origin:0 100%;animation:abanar 1.1s ease-in-out infinite alternate}@keyframes abanar{to{transform:rotate(14deg)}}
+.andando .boneco .perna{transform-box:fill-box;transform-origin:50% 0;animation:pisar .3s ease-in-out infinite alternate}.andando .boneco .perna.d{animation-delay:-.3s}
+@keyframes pisar{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+.jogador.andando .corpo{animation:gingar .3s ease-in-out infinite alternate}@keyframes gingar{to{transform:translateY(-3px)}}
+.dancar .boneco .braco,.girar .boneco .braco{transform-box:fill-box;transform-origin:100% 0;animation:acenar .4s infinite alternate}@keyframes acenar{to{transform:rotate(70deg)}}
+.cor{box-shadow:inset 0 -5px 0 #0002}
+@media(prefers-reduced-motion:reduce){.clima{display:none}.confete{display:none}*{animation:none!important;transition:none!important}}
+@media print{header,.abas,.btn,#aviso{display:none!important}}
 </style>
 </head>
-<body class="fundo-xadrez">
-<header>
-  <div class="topo">
-    <h1><img src="/favicon.svg" alt=""><span>SPRITE VAULT</span></h1>
-    <input id="busca" type="search" placeholder="Nome ou número…" aria-label="Buscar Pokémon">
-    <button id="sorte" title="Pokémon aleatório" aria-label="Pokémon aleatório">🎲</button>
-  </div>
-  <div class="filtros">
-    <select id="estilo" aria-label="Estilo da grade"></select>
-    <select id="gen" aria-label="Geração"></select>
-    <select id="tipo" aria-label="Tipo"></select>
-    <button id="shiny">✨ Shiny</button>
-    <button id="favs">★ Favoritos</button>
-  </div>
-</header>
-<main>
-  <div id="info">Carregando a Pokédex… (no plano grátis o primeiro acesso pode demorar)</div>
-  <div id="grade"></div>
-</main>
-<footer>Projeto de fã, sem fins lucrativos. Pokémon © Nintendo / Creatures / GAME FREAK.<br>Dados: PokéAPI · Sprites: PokeAPI/sprites e Pokémon Showdown · Modelos 3D: Pokemon-3D-api</footer>
-
-<dialog id="ficha">
-  <div class="cab">
-    <div class="linha">
-      <button id="ant" aria-label="Anterior">◀</button>
-      <div id="titulo"></div>
-      <button id="fav" aria-label="Favoritar">☆</button>
-      <button id="prox" aria-label="Próximo">▶</button>
-      <button id="fechar" aria-label="Fechar">✕</button>
-    </div>
-    <div class="rolar" id="formas"></div>
-    <div class="rolar" id="abas"></div>
-    <div class="rolar" id="opcoes"></div>
-  </div>
-  <div id="corpo"></div>
-</dialog>
-
-<dialog id="zoom">
-  <div class="palco"><img id="zoomImg" alt=""></div>
-  <p id="zoomNome"></p>
-  <div class="linha">
-    <button id="espelhar">↔ Espelhar</button>
-    <button id="baixar">⬇ Baixar</button>
-    <button id="copiar">🔗 Copiar link</button>
-    <button id="zFechar">Fechar</button>
-  </div>
-</dialog>
-
-<script src="/shim.js"></script>
+<body>
+<header><a href="#/" class="logo">🏔️ Montanhas e Ravinas</a><nav id="menu"></nav></header>
+<main id="app"></main>
+<noscript><p style="padding:2em">Ative o JavaScript para jogar Montanhas e Ravinas.</p></noscript>
+<div id="aviso" role="status"></div>
+<script src="shim.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const V = window.Vault, $ = (id) => document.getElementById(id);
-const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
-const num = (id) => '#' + String(id).padStart(4, '0');
+/* ===== base ===== */
+// Utilidades. Todo texto entra na página como texto (nunca como HTML).
+const guardar = {
+  ler(k) { try { return localStorage.getItem(k); } catch { return this[k] || null; } },
+  por(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { this[k] = v; } },
+};
+const App = { meta: null, eu: null, versao: 0, limpezas: [] };
 
-let lista = [], visiveis = [];
-const f = { estilo: V.guardar.ler('estilo', 'pixel'), gen: '', tipo: null, shiny: false, favs: false };
-let favoritos = new Set(V.guardar.ler('favs', []));
-const ficha = { id: 0, dados: null, especie: null, forma: '', aba: 'tudo', cor: 'todas', lado: 'todos', pedido: 0 };
-
-async function api(caminho) {
-  const r = await fetch('/api/' + caminho);
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
-
-/* ---------- grade ---------- */
-function imagem(src, alt, pixel, aoFalhar) {
-  const i = el('img', { loading: 'lazy', alt, className: pixel ? 'pixel' : '' });
-  i.onerror = () => aoFalhar(i);
-  i.src = src;
-  return i;
-}
-
-function desenharGrade() {
-  const q = $('busca').value.trim().toLowerCase().replace(/^#/, '').replace(/\s+/g, '-');
-  const faixa = f.gen === '' ? null : V.GERACOES[f.gen];
-  visiveis = lista.filter((p) =>
-    (!q || (/^\d+$/.test(q) ? p.id === Number(q) : p.nome.includes(q))) &&
-    (!faixa || (p.id >= faixa[0] && p.id <= faixa[1])) &&
-    (!f.tipo || f.tipo.has(p.id)) &&
-    (!f.favs || favoritos.has(p.id)));
-  const [, url, pixel] = V.ESTILOS[f.estilo] || V.ESTILOS.pixel;
-  const frag = document.createDocumentFragment();
-  for (const p of visiveis) {
-    // se o estilo escolhido nao existir, tenta o pixel e depois o HOME
-    const reservas = [V.ESTILOS.pixel[1](p.id, f.shiny), V.ESTILOS.home[1](p.id, f.shiny)];
-    const img = imagem(url(p.id, f.shiny), p.nome, pixel, (i) => {
-      const prox = reservas.shift();
-      if (prox) i.src = prox; else i.replaceWith(el('span', { className: 'sem', textContent: 'sem imagem' }));
-    });
-    const b = el('button', { className: 'mon', onclick: () => abrir(p.id) },
-      el('div', { className: 'img' }, img), el('small', { textContent: num(p.id) }), el('b', { textContent: V.bonito(p.nome) }));
-    frag.append(b);
+function el(tag, props, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className = v;
+    else if (k in n && k !== 'list') n[k] = v;
+    else n.setAttribute(k, v);
   }
-  $('grade').replaceChildren(frag);
-  $('info').textContent = visiveis.length ? `${visiveis.length} de ${lista.length} Pokémon` : 'Nenhum Pokémon encontrado com esses filtros.';
+  n.append(...filhos.flat(Infinity).filter((f) => f != null && f !== false));
+  return n;
+}
+const botao = (txt, onclick, classe = '') => el('button', { type: 'button', class: 'btn ' + classe, onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await onclick(e); } catch (x) { avisar(x.message); } finally { b.disabled = false; } } }, txt);
+const link = (txt, href, classe = '') => el('a', { class: 'btn ' + classe, href }, txt);
+const campo = (rotulo, entrada) => el('label', {}, rotulo, entrada);
+const seletor = (opcoes, valor) => { const s = el('select', {}, Object.entries(opcoes).map(([v, t]) => el('option', { value: v }, t))); if (valor) s.value = valor; return s; };
+
+function avisar(msg) {
+  const a = document.getElementById('aviso');
+  a.textContent = msg; a.style.display = 'block';
+  clearTimeout(a.t); a.t = setTimeout(() => (a.style.display = 'none'), 4500);
 }
 
-/* ---------- ficha ---------- */
-async function abrir(id) {
-  Object.assign(ficha, { id, dados: null, especie: null, forma: '' });
-  const pedido = ++ficha.pedido;
-  const p = lista.find((x) => x.id === id);
-  $('titulo').textContent = `${num(id)} ${V.bonito(p.nome)}`;
-  $('formas').replaceChildren(); $('abas').replaceChildren(); $('opcoes').replaceChildren();
-  $('corpo').textContent = 'Carregando sprites…';
-  marcarFav();
-  if (!$('ficha').open) $('ficha').showModal();
-  $('ficha').scrollTop = 0;
-  history.replaceState(null, '', '#' + id);
-  try {
-    const especie = await api('especie/' + id);
-    const padrao = (especie.variantes.find((v) => v.padrao) || especie.variantes[0]).nome;
-    if (pedido !== ficha.pedido) return;
-    ficha.especie = especie;
-    await carregarForma(padrao, 'pokemon');
-  } catch { falhou(pedido, () => abrir(id)); }
+async function api(caminho, { metodo, corpo, token } = {}) {
+  const tk = token || guardar.ler('token');
+  const r = await fetch('/api' + caminho, {
+    method: metodo || (corpo ? 'POST' : 'GET'),
+    headers: { 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.erro || 'Servidor indisponível. Tente de novo.'), { status: r.status });
+  return d;
 }
 
-function falhou(pedido, tentar) {
-  if (pedido !== ficha.pedido) return;
-  $('corpo').replaceChildren(el('p', { textContent: 'Não deu pra carregar agora. ' }), el('button', { textContent: 'Tentar de novo', onclick: tentar }));
-}
-
-async function carregarForma(nome, origem) {
-  const pedido = ++ficha.pedido;
-  $('corpo').textContent = 'Carregando sprites…';
-  try {
-    const d = await api(`${origem}/${nome}`);
-    if (pedido !== ficha.pedido) return;
-    if (origem === 'pokemon') ficha.dados = d;
-    ficha.forma = nome; ficha.origem = origem; ficha.sprites = d.sprites;
-    desenharFicha();
-  } catch { falhou(pedido, () => carregarForma(nome, origem)); }
-}
-
-function chips(alvo, opcoes, atual, escolher) {
-  $(alvo).replaceChildren(...opcoes.map(([v, t]) =>
-    el('button', { textContent: t, className: v === atual ? 'on' : '', onclick: () => escolher(v) })));
-}
-
-function desenharFicha() {
-  const { especie, dados, id } = ficha;
-  const tipos = dados.tipos.map((t) => el('span', { className: 'tipo', textContent: V.TIPOS[t]?.[0] || t, style: `background:${V.TIPOS[t]?.[1] || '#555'}` }));
-  $('titulo').replaceChildren(el('div', { textContent: `${num(id)} ${V.bonito(especie.nome)}` }), ...tipos);
-
-  // variantes (mega, regionais, gmax) + formas cosmeticas (unown, vivillon...)
-  const formas = especie.variantes.map((v) => ['pokemon:' + v.nome, V.bonito(v.nome)]);
-  for (const n of dados.formas) if (n !== dados.nome) formas.push(['forma:' + n, V.bonito(n)]);
-  chips('formas', formas.length > 1 ? formas : [], (ficha.origem === 'forma' ? 'forma:' : 'pokemon:') + ficha.forma,
-    (v) => { const [o, n] = v.split(':'); carregarForma(n, o); });
-
-  chips('abas', [['tudo', 'Tudo'], ['3d', '3D'], ['anim', 'Animados'], ['2d', '2D / Jogos'], ['arte', 'Arte'], ['icone', 'Ícones']],
-    ficha.aba, (v) => { ficha.aba = v; desenharFicha(); });
-
-  const opc = (rotulo, campo, valor) => el('button', { textContent: rotulo, className: ficha[campo] === valor ? 'on' : '',
-    onclick: () => { ficha[campo] = ficha[campo] === valor ? (campo === 'cor' ? 'todas' : 'todos') : valor; desenharFicha(); } });
-  const fundo = el('select', { ariaLabel: 'Fundo', onchange: (e) => { document.body.className = e.target.value; V.guardar.gravar('fundo', e.target.value); } },
-    ...[['xadrez', 'Fundo xadrez'], ['escuro', 'Fundo escuro'], ['claro', 'Fundo claro'], ['verde', 'Chroma key']]
-      .map(([v, t]) => el('option', { value: 'fundo-' + v, textContent: t })));
-  fundo.value = document.body.className;
-  $('opcoes').replaceChildren(opc('Normal', 'cor', 'normal'), opc('✨ Shiny', 'cor', 'shiny'),
-    opc('Frente', 'lado', 'frente'), opc('Costas', 'lado', 'costas'), fundo);
-
-  const todos = [...V.achatar(ficha.sprites), ...V.extras(ficha.forma, especie.nome)];
-  const filtrados = todos.filter((s) =>
-    (ficha.aba === 'tudo' || s.cat === ficha.aba) &&
-    (ficha.cor === 'todas' || s.shiny === (ficha.cor === 'shiny')) &&
-    (ficha.lado === 'todos' || s.costas === (ficha.lado === 'costas')))
-    .sort((a, b) => a.ordem - b.ordem);
-
-  const corpo = $('corpo');
-  corpo.replaceChildren();
-  if (ficha.aba === '3d' || ficha.aba === 'tudo') corpo.append(visor3d());
-
-  const grupos = new Map();
-  for (const s of filtrados) { if (!grupos.has(s.grupo)) grupos.set(s.grupo, []); grupos.get(s.grupo).push(s); }
-  for (const [titulo, itens] of grupos) {
-    const caixa = el('div', { className: 'sprites' });
-    const secao = el('section', {}, el('h2', { textContent: titulo }), caixa);
-    for (const s of itens) {
-      const legenda = `${V.bonito(ficha.forma)} — ${titulo} — ${s.nome}`;
-      const card = el('button', { className: 'sp', onclick: () => ampliar(s, legenda) });
-      // sprite inexistente some; secao vazia some junto
-      const img = imagem(s.url, legenda, s.pixel, () => { card.remove(); if (!caixa.children.length) secao.remove(); });
-      img.loading = 'eager';
-      card.append(el('div', { className: 'palco' }, img), el('span', { textContent: s.nome }));
-      caixa.append(card);
-    }
-    corpo.append(secao);
-  }
-  if (!grupos.size) corpo.append(el('p', { textContent: 'Nada nessa combinação de filtros.' }));
-}
-
-function visor3d() {
-  const caixa = el('section', {}, el('h2', { textContent: 'Modelo 3D (arraste para girar, pinça para zoom)' }));
-  if (ficha.origem !== 'pokemon' || ficha.forma !== ficha.dados.nome || ficha.dados.id > 10000) {
-    caixa.append(el('p', { className: 'sem', textContent: 'O modelo giratório aparece só na forma padrão. Veja os renders 3D desta forma abaixo.' }));
-    return caixa;
-  }
-  const aviso = el('div', { id: 'aviso3d' });
-  const botao = el('button', { textContent: '▶ Carregar modelo 3D' });
-  botao.onclick = () => {
-    if (!customElements.get('model-viewer')) { aviso.textContent = 'O visualizador 3D ainda não carregou. Tente de novo em instantes.'; return; }
-    const mv = el('model-viewer', { className: 'palco' });
-    for (const [k, v] of Object.entries({ 'camera-controls': '', 'auto-rotate': '', autoplay: '', 'touch-action': 'pan-y', 'shadow-intensity': '1', alt: 'Modelo 3D' })) mv.setAttribute(k, v);
-    mv.addEventListener('error', () => { mv.remove(); aviso.textContent = 'Esse Pokémon não tem modelo 3D disponível (ou a conexão falhou).'; });
-    mv.addEventListener('load', () => {
-      const anims = mv.availableAnimations || [];
-      if (anims.length > 1) aviso.replaceChildren('Animação: ', el('select', { onchange: (e) => { mv.animationName = e.target.value; mv.play(); } },
-        ...anims.map((a) => el('option', { value: a, textContent: a }))));
-      else aviso.textContent = '';
-    });
-    mv.src = V.modelo3d(ficha.id, ficha.cor === 'shiny');
-    aviso.textContent = 'Carregando modelo…';
-    botao.replaceWith(mv);
+function tela(...conteudo) { document.getElementById('app').replaceChildren(...conteudo.flat(Infinity).filter(Boolean)); }
+function aoSair(fn) { App.limpezas.push(fn); }
+// Repete uma função enquanto o usuário continuar na mesma tela.
+function repetir(fn, ms) {
+  const v = App.versao;
+  const passo = async () => {
+    if (v !== App.versao) return;
+    let seguir = true;
+    try { seguir = await fn(); } catch (e) { avisar(e.message); }
+    if (seguir !== false && v === App.versao) setTimeout(passo, ms);
   };
-  caixa.append(botao, aviso);
-  return caixa;
+  setTimeout(passo, ms);
 }
 
-/* ---------- zoom ---------- */
-let atual = null;
-function ampliar(s, legenda) {
-  atual = { ...s, legenda };
-  const i = $('zoomImg');
-  i.src = s.url; i.alt = legenda; i.className = s.pixel ? 'pixel' : ''; i.style.transform = '';
-  $('zoomNome').textContent = legenda;
-  $('copiar').textContent = '🔗 Copiar link';
-  $('zoom').showModal();
-}
-$('espelhar').onclick = () => { const s = $('zoomImg').style; s.transform = s.transform ? '' : 'scaleX(-1)'; };
-$('baixar').onclick = async () => {
-  try {
-    const r = await fetch(atual.url);
-    if (!r.ok) throw 0;
-    const link = URL.createObjectURL(await r.blob());
-    el('a', { href: link, download: `${ficha.forma}-${atual.grupo}-${atual.nome}`.replace(/[^\w-]+/g, '_') + '.' + atual.url.split('.').pop() }).click();
-    setTimeout(() => URL.revokeObjectURL(link), 5000);
-  } catch { window.open(atual.url, '_blank', 'noopener'); } // alguns sites bloqueiam download direto
-};
-$('copiar').onclick = async () => {
-  try { await navigator.clipboard.writeText(atual.url); $('copiar').textContent = '✔ Copiado'; }
-  catch { prompt('Copie o link:', atual.url); }
-};
-$('zFechar').onclick = () => $('zoom').close();
-
-/* ---------- controles ---------- */
-function marcarFav() { const on = favoritos.has(ficha.id); $('fav').textContent = on ? '★' : '☆'; $('fav').className = on ? 'on' : ''; }
-$('fav').onclick = () => {
-  favoritos.has(ficha.id) ? favoritos.delete(ficha.id) : favoritos.add(ficha.id);
-  V.guardar.gravar('favs', [...favoritos]); marcarFav(); desenharGrade();
-};
-function andar(d) {
-  const base = visiveis.some((p) => p.id === ficha.id) ? visiveis : lista;
-  const i = base.findIndex((p) => p.id === ficha.id);
-  abrir(base[(i + d + base.length) % base.length].id);
-}
-$('ant').onclick = () => andar(-1);
-$('prox').onclick = () => andar(1);
-$('fechar').onclick = () => $('ficha').close();
-$('ficha').addEventListener('close', () => { ficha.pedido++; $('corpo').replaceChildren(); history.replaceState(null, '', location.pathname); });
-document.addEventListener('keydown', (e) => {
-  if (!$('ficha').open || $('zoom').open || /SELECT|INPUT/.test(e.target.tagName)) return;
-  if (e.key === 'ArrowLeft') andar(-1);
-  if (e.key === 'ArrowRight') andar(1);
-});
-
-let espera;
-$('busca').oninput = () => { clearTimeout(espera); espera = setTimeout(desenharGrade, 200); };
-$('estilo').append(...Object.entries(V.ESTILOS).map(([v, [t]]) => el('option', { value: v, textContent: t })));
-$('estilo').value = V.ESTILOS[f.estilo] ? f.estilo : 'pixel';
-$('estilo').onchange = (e) => { f.estilo = e.target.value; V.guardar.gravar('estilo', f.estilo); desenharGrade(); };
-$('gen').append(el('option', { value: '', textContent: 'Todas as gerações' }));
-$('gen').onchange = (e) => { f.gen = e.target.value; desenharGrade(); };
-$('tipo').append(el('option', { value: '', textContent: 'Todos os tipos' }), ...Object.entries(V.TIPOS).map(([v, [t]]) => el('option', { value: v, textContent: t })));
-$('tipo').onchange = async (e) => {
-  const t = e.target.value;
-  if (!t) { f.tipo = null; return desenharGrade(); }
-  $('info').textContent = 'Filtrando por tipo…';
-  try {
-    const ids = await api('tipo/' + t);
-    if ($('tipo').value !== t) return;
-    f.tipo = new Set(ids); desenharGrade();
-  } catch { e.target.value = ''; f.tipo = null; desenharGrade(); $('info').textContent = 'Não deu pra filtrar por tipo agora.'; }
-};
-$('shiny').onclick = () => { f.shiny = !f.shiny; $('shiny').classList.toggle('on', f.shiny); desenharGrade(); };
-$('favs').onclick = () => { f.favs = !f.favs; $('favs').classList.toggle('on', f.favs); desenharGrade(); };
-$('sorte').onclick = () => { if (lista.length) abrir(lista[Math.floor(Math.random() * lista.length)].id); };
-document.body.className = V.guardar.ler('fundo', 'fundo-xadrez');
-
-async function iniciar() {
-  try {
-    lista = await api('lista');
-    const maior = lista[lista.length - 1].id;
-    V.GERACOES.forEach(([a, b, nome], i) => { if (a <= maior) $('gen').append(el('option', { value: i, textContent: `Gen ${i + 1} — ${nome}` })); });
-    const pedidoHash = Number(location.hash.slice(1));
-    desenharGrade();
-    if (lista.some((p) => p.id === pedidoHash)) abrir(pedidoHash);
-  } catch {
-    $('info').replaceChildren('Não consegui carregar a Pokédex. ', el('button', { textContent: 'Tentar de novo', onclick: iniciar }));
+// Mapa de satélite sem nomes (pra não entregar a resposta).
+function criarMapa(aoClicar, inicial) {
+  const div = el('div', { class: 'mapa' });
+  if (!window.L) {
+    const lat = el('input', { type: 'number', step: 'any', placeholder: 'Latitude' }), lng = el('input', { type: 'number', step: 'any', placeholder: 'Longitude' });
+    const mudou = () => lat.value !== '' && lng.value !== '' && aoClicar(Number(lat.value), Number(lng.value));
+    lat.oninput = lng.oninput = mudou;
+    if (inicial) { lat.value = inicial.lat; lng.value = inicial.lng; }
+    return { no: el('div', {}, el('p', {}, 'O mapa não carregou. Digite as coordenadas:'), el('div', { class: 'linha' }, lat, lng)), alvo() {} };
   }
+  let mapa, pino;
+  const v = App.versao;
+  setTimeout(() => {
+    if (v !== App.versao || !div.isConnected) return;
+    mapa = L.map(div, { worldCopyJump: true }).setView(inicial ? [inicial.lat, inicial.lng] : [-10, -45], inicial ? 4 : 2);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 12, attribution: 'Imagens © Esri e colaboradores' }).addTo(mapa);
+    if (inicial) pino = L.circleMarker([inicial.lat, inicial.lng], { radius: 9, color: '#fff', fillColor: '#D97706', fillOpacity: 1 }).addTo(mapa);
+    mapa.on('click', (e) => {
+      const p = e.latlng.wrap();
+      if (!aoClicar) return;
+      pino?.remove(); pino = L.circleMarker(e.latlng, { radius: 9, color: '#fff', fillColor: '#D97706', fillOpacity: 1 }).addTo(mapa);
+      aoClicar(Number(p.lat.toFixed(4)), Number(p.lng.toFixed(4)));
+    });
+    aoSair(() => mapa.remove());
+  });
+  return { no: div, alvo(a) { aoClicar = null; if (mapa) { const c = L.circle([a.lat, a.lng], { radius: a.raioKm * 1000, color: '#10B981' }).addTo(mapa); mapa.fitBounds(c.getBounds().pad(0.5)); } } };
 }
-iniciar();
+
+/* ===== xlsx ===== */
+// Gera um .xlsx simples (ZIP sem compressão), sem bibliotecas.
+function gerarXlsx(linhas) {
+  const enc = new TextEncoder();
+  const esc = (s) => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const folha = linhas.map((l) => '<row>' + l.map((c) => (typeof c === 'number' ? `<c><v>${c}</v></c>` : `<c t="inlineStr"><is><t>${esc(c)}</t></is></c>`)).join('') + '</row>').join('');
+  const x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns = 'http://schemas.openxmlformats.org';
+  const arquivos = {
+    '[Content_Types].xml': `${x}<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+    '_rels/.rels': `${x}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `${x}<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets><sheet name="Relatorio" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `${x}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    'xl/worksheets/sheet1.xml': `${x}<worksheet xmlns="${ns}/spreadsheetml/2006/main"><sheetData>${folha}</sheetData></worksheet>`,
+  };
+  const crc = (b) => { let c = ~0; for (const v of b) { c ^= v; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const bloco = (...campos) => { const n = campos.reduce((a, [, t]) => a + t, 0), d = new DataView(new ArrayBuffer(n)); let p = 0; for (const [v, t] of campos) { t === 2 ? d.setUint16(p, v, true) : d.setUint32(p, v, true); p += t; } return new Uint8Array(d.buffer); };
+  const partes = [], indice = []; let pos = 0;
+  for (const [nome, conteudo] of Object.entries(arquivos)) {
+    const n = enc.encode(nome), d = enc.encode(conteudo), c = crc(d);
+    const comum = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [c, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+    const local = bloco([0x04034b50, 4], ...comum);
+    indice.push(bloco([0x02014b50, 4], [20, 2], ...comum, [0, 2], [0, 2], [0, 2], [0, 4], [pos, 4]), n);
+    partes.push(local, n, d); pos += local.length + n.length + d.length;
+  }
+  const tam = indice.reduce((a, b) => a + b.length, 0), q = Object.keys(arquivos).length;
+  return new Blob([...partes, ...indice, bloco([0x06054b50, 4], [0, 2], [0, 2], [q, 2], [q, 2], [tam, 4], [pos, 4], [0, 2])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+/* ===== alpinista (bonequinho) ===== */
+const PECAS = {
+  pet: ['Nenhum', 'Lhama', 'Cabrito', 'Condor', 'Gato montês', 'Capivara', 'Pinguim'],
+  roupa: ['Corta-vento', 'Colete', 'Casaco de neve', 'Xadrez', 'Explorador'],
+  pele: ['#ffe0c2', '#f1c27d', '#c68642', '#8d5524', '#5c3317'],
+  cabelo: ['#1f1a17', '#6b4423', '#e0b050', '#b5441f', '#7c3aed'],
+  penteado: ['Curto', 'Comprido', 'Black power', 'Careca'],
+  jaqueta: ['#d97706', '#dc2626', '#2563eb', '#059669', '#7c3aed', '#db2777', '#0f172a', '#eab308'],
+  calca: ['#334155', '#78350f', '#1d4ed8', '#365314'],
+  chapeu: ['Nenhum', 'Capacete', 'Gorro', 'Boné', 'Explorador'],
+  corChapeu: ['#facc15', '#ef4444', '#3b82f6', '#10b981', '#a855f7', '#f97316', '#f8fafc', '#92400e'],
+  mochila: ['Nenhuma', 'Pequena', 'Cargueira', 'Com mapa'],
+  acessorio: ['Nenhum', 'Óculos', 'Cachecol', 'Óculos de neve'],
+};
+const ROTULOS = { pet: 'Bichinho', pele: 'Pele', penteado: 'Penteado', cabelo: 'Cor do cabelo', roupa: 'Estilo da roupa', jaqueta: 'Cor da roupa', calca: 'Calça', chapeu: 'Na cabeça', corChapeu: 'Cor do chapéu', mochila: 'Mochila', acessorio: 'Acessório' };
+const avatarPadrao = (a) => Object.fromEntries(Object.entries(PECAS).map(([k, l]) => [k, Number.isInteger(a?.[k]) && a[k] >= 0 && a[k] < l.length ? a[k] : 0]));
+const avatarAleatorio = () => Object.fromEntries(Object.entries(PECAS).map(([k, l]) => [k, Math.floor(Math.random() * l.length)]));
+
+// O SVG é montado só com valores das tabelas acima (nunca com texto de usuário).
+function svg(codigo, props) {
+  const n = el('span', props || {});
+  n.innerHTML = codigo;
+  return n;
+}
+const TRACO = 'stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"';
+// Clareia (f>0) ou escurece (f<0) uma cor #rrggbb, para luz e sombra.
+function tom(cor, f) {
+  const n = parseInt(cor.slice(1), 16);
+  return '#' + [16, 8, 0].map((s) => { const v = (n >> s) & 255; return Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, '0'); }).join('');
+}
+function bonequinho(avatar, largura = 60, itens = []) {
+  const a = avatarPadrao(avatar), t = TRACO;
+  const pele = PECAS.pele[a.pele], cab = PECAS.cabelo[a.cabelo], jaq = PECAS.jaqueta[a.jaqueta], cal = PECAS.calca[a.calca], cc = PECAS.corChapeu[a.corChapeu];
+  const j2 = tom(jaq, -0.28), j3 = tom(jaq, 0.35), p2 = tom(pele, -0.18), c2 = tom(cab, 0.28), cc2 = tom(cc, -0.28), cal2 = tom(cal, -0.3);
+  const bota = itens.includes('botas') ? '#38bdf8' : '#7c4a21';
+
+  const mochila = ['',
+    `<rect x="9" y="39" width="15" height="19" rx="6" fill="#22c55e" ${t}/><rect x="10" y="48" width="9" height="8" rx="2.5" fill="#15803d" ${t}/><path d="M11 43h11" stroke="#bbf7d0" stroke-width="1.5"/>`,
+    `<rect x="6" y="36" width="19" height="28" rx="7" fill="#c2410c" ${t}/><rect x="6" y="51" width="11" height="10" rx="3" fill="#9a3412" ${t}/><rect x="4" y="30" width="23" height="9" rx="4.5" fill="#0ea5e9" ${t}/><path d="M9 30v9M22 30v9" stroke="#1e293b" stroke-width="1.6"/><circle cx="8" cy="44" r="1.5" fill="#fde047"/>`,
+    `<rect x="9" y="38" width="16" height="23" rx="6" fill="#a16207" ${t}/><rect x="9" y="49" width="10" height="9" rx="2.5" fill="#854d0e" ${t}/><g transform="rotate(-22 12 34)"><rect x="8" y="16" width="8" height="28" rx="3.5" fill="#fef3c7" ${t}/><path d="M9.5 22h5M9.5 27h5M9.5 33h5" stroke="#b45309" stroke-width="1"/><rect x="8" y="16" width="8" height="4" rx="2" fill="#dc2626" ${t}/></g>`][a.mochila];
+
+  const atras = ['',
+    `<path d="M13 24C10-1 50-1 47 24l2 18q-6 5-10 0l-9 2-9-2q-5 5-10 0z" fill="${cab}" ${t}/>`,
+    `<path d="M14 31q-8-3-5-11-5-8 4-12 1-9 11-8 6-5 13 0 10-1 11 8 8 5 3 13 3 8-6 10z" fill="${cab}" ${t}/>`, ''][a.penteado];
+  const franja = [
+    `<path d="M15.5 22C13 3 47 3 44.500 22q-3-2-4-8-5 6-13 5 3-2 3-4-6 6-14.500 7z" fill="${cab}" ${t}/><path d="M22 10q7-5 15 0" fill="none" stroke="${c2}" stroke-width="1.8"/>`,
+    `<path d="M15.5 25C12 3 48 3 44.500 25q-2-5-4-11-6 4-12 3l2-4q-6 7-12 6-2 2-3 6z" fill="${cab}" ${t}/><path d="M21 10q8-5 17 1" fill="none" stroke="${c2}" stroke-width="1.8"/>`,
+    `<path d="M15.5 20q-1-6 4-8 2-5 8-3 5-4 9 1 8 0 8 10-6-5-14-4t-15 4z" fill="${cab}"/><path d="M20 9q2-3 5-1M33 7q3-2 5 2" fill="none" stroke="${c2}" stroke-width="1.5"/>`,
+    `<path d="M22 13q4-4 10-3" fill="none" stroke="#fff" stroke-width="2" opacity=".55"/>`][a.penteado];
+
+  // detalhes de cada estilo de roupa
+  const roupa = [
+    // corta-vento
+    `<path d="M30 39v19" ${t} fill="none"/><path d="M21 49h6M33 49h6" stroke="${j2}" stroke-width="2"/><rect x="28.800" y="40" width="2.400" height="4" rx="1" fill="#e2e8f0"/><path d="M20 43q4 2 7 0" stroke="${j3}" stroke-width="1.8" fill="none"/>`,
+    // colete
+    `<path d="M25 36h10l-5 9z" fill="#f8fafc" ${t}/><path d="M25 36l5 9v13M35 36l-5 9" fill="none" ${t}/><rect x="21" y="47" width="6.500" height="6" rx="1.5" fill="${j2}" ${t}/><rect x="32.500" y="47" width="6.500" height="6" rx="1.5" fill="${j2}" ${t}/>`,
+    // casaco de neve
+    `<path d="M19.500 44h21M19.500 50.500h21" stroke="${j2}" stroke-width="1.6"/><path d="M30 37v21" fill="none" ${t}/><path d="M21 37q9 8 18 0l-1-3H22z" fill="#f8fafc" ${t}/><rect x="19" y="55" width="22" height="4" rx="2" fill="#f8fafc" ${t}/>`,
+    // xadrez
+    `<path d="M23.500 37v21M36.500 37v21M19.500 44h21M19.500 51h21" stroke="${j2}" stroke-width="2.4" opacity=".85"/><path d="M26.500 37v21M33.500 37v21M19.500 47.500h21" stroke="${j3}" stroke-width=".8"/><path d="m24 36 6 6 6-6" fill="${j3}" ${t}/>`,
+    // explorador
+    `<path d="m22 36 17 21" stroke="#78350f" stroke-width="3.5"/><rect x="32" y="50" width="9" height="8" rx="2" fill="#92400e" ${t}/><path d="m24 36 6 7 6-7" fill="${j3}" ${t}/><circle cx="24" cy="48" r="2.600" fill="#fde047" ${t}/>`,
+  ][a.roupa];
+
+  const chapeu = ['',
+    `<path d="M14 18C13-5 47-5 46 18z" fill="${cc}" ${t}/><path d="M30 1v16" stroke="${cc2}" stroke-width="3"/><rect x="12" y="15" width="36" height="5" rx="2.5" fill="${cc2}" ${t}/><rect x="25" y="6" width="10" height="8" rx="3" fill="#e2e8f0" ${t}/><circle cx="30" cy="10" r="2.400" fill="#fef08a"/><path d="M18 11q2-6 7-7" fill="none" stroke="#fff" stroke-width="1.8" opacity=".7"/>`,
+    `<path d="M15 18C14-4 46-4 45 18z" fill="${cc}" ${t}/><path d="M19 10l4-4 4 4 4-4 4 4 4-4 3 4" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="13.500" y="13.500" width="33" height="7" rx="3.5" fill="${cc2}" ${t}/><path d="M19 14v6M24 14v6M29 14v6M34 14v6M39 14v6" stroke="${cc}" stroke-width="1"/><circle cx="30" cy="1.500" r="4.200" fill="#f8fafc" ${t}/><path d="M14 20v12M46 20v12" stroke="${cc2}" stroke-width="2.500"/><circle cx="14" cy="33" r="2.500" fill="#f8fafc" ${t}/><circle cx="46" cy="33" r="2.500" fill="#f8fafc" ${t}/>`,
+    `<path d="M16 17C15-3 45-3 44 17z" fill="${cc}" ${t}/><path d="M28 16q14-3 25 2-4 4-15 2z" fill="${cc2}" ${t}/><circle cx="30" cy="2.500" r="1.800" fill="${cc2}" ${t}/><path d="m24 12 4-6 4 6z" fill="#fff"/>`,
+    `<ellipse cx="30" cy="15.500" rx="23" ry="5" fill="${cc}" ${t}/><path d="M18.500 15C18-5 42-5 41.500 15q-11 4-23 0z" fill="${cc}" ${t}/><path d="M19 10.500q11 4 22 0v4.500q-11 4-22 0z" fill="#3f2a14"/><path d="M38 12q8-11 5-13-6 3-7 12z" fill="#22c55e" ${t}/>`][a.chapeu];
+
+  const acess = ['',
+    `<g fill="#bae6fd55" stroke="#1e293b" stroke-width="1.4"><circle cx="23.500" cy="24.500" r="5"/><circle cx="36.500" cy="24.500" r="5"/><path d="M28.500 24q1.500-1.500 3 0M18.500 23l-3-1M41.500 23l3-1"/></g>`,
+    `<path d="M19 33q11 7 22 0v6q-11 7-22 0z" fill="#ef4444" ${t}/><path d="M33 41l7-1 1 13-7 1z" fill="#ef4444" ${t}/><path d="M24 37v5M29 38.500v5M34.500 46h6M34.800 50h6" stroke="#fecaca" stroke-width="1.5"/>`,
+    `<path d="M15 21h30" stroke="#1e293b" stroke-width="2.5"/><rect x="17" y="19.500" width="26" height="9.500" rx="4.700" fill="#f97316" ${t}/><rect x="19" y="21.500" width="22" height="5.500" rx="2.700" fill="#38bdf8"/><path d="m22 26 4-4M28 26l2-2" stroke="#fff" stroke-width="1.5"/>`][a.acessorio];
+
+  const olhos = `<g class="olhos"><ellipse cx="23.800" cy="24.500" rx="2.700" ry="3.300" fill="#1e293b"/><ellipse cx="36.200" cy="24.500" rx="2.700" ry="3.300" fill="#1e293b"/><circle cx="24.700" cy="23.200" r="1.100" fill="#fff"/><circle cx="37.100" cy="23.200" r="1.100" fill="#fff"/><circle cx="23" cy="26" r=".55" fill="#fff"/><circle cx="35.400" cy="26" r=".55" fill="#fff"/></g>`;
+  const perna = (x, classe, dx) => `<g class="perna ${classe}"><path d="M${x} 55h9v17h-9z" fill="${cal}" ${t}/><path d="M${x + 1.5} 63h4" stroke="${cal2}" stroke-width="1.500"/><path d="M${x - 1 + dx} 70h10q2 0 2 3v5h-13v-5q0-3 1-3z" fill="${bota}" ${t}/><path d="M${x - 2 + dx} 76h13" stroke="#1e293b" stroke-width="2.200"/><path d="M${x + 2} 71.500h4M${x + 2} 73.500h4" stroke="#fde68a" stroke-width=".8"/></g>`;
+  const braco = (lado) => { const m = lado < 0 ? '' : ' transform="matrix(-1 0 0 1 60 0)"'; return `<g${m}><g class="braco"><path d="M22 38q-8 3-11 15l6.500 2.500L24 46z" fill="${jaq}" ${t}/><path d="m11.500 51 6.500 2.500-1 3-6.500-2.500z" fill="${j2}" ${t}/><circle cx="13" cy="58" r="4" fill="${pele}" ${t}/></g></g>`; };
+  const extras = (itens.includes('picareta') ? `<g class="braco"><path d="M48 66 49 33" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M38 39q11-13 22-1-11-4-22 1z" fill="#cbd5e1" ${t}/></g>` : '')
+    + (itens.includes('bussola') ? `<circle cx="24.500" cy="52" r="4" fill="#fde047" ${t}/><circle cx="24.500" cy="52" r="2.600" fill="#fff"/><path d="m24.500 49.500 1.200 2.500-1.200 2.500-1.200-2.500z" fill="#dc2626"/>` : '')
+    + (itens.includes('drone') ? `<g transform="translate(44 1)"><g class="voa"><path d="M0 3h6M10 3h6" stroke="#1e293b" stroke-width="1.300"/><path d="M3 3v3M13 3v3" stroke="#1e293b"/><rect x="2" y="5" width="12" height="7" rx="3.500" fill="#e2e8f0" ${t}/><circle cx="8" cy="8.500" r="2" fill="#0ea5e9"/></g></g>` : '');
+
+  const w = a.pet ? 92 : 60;
+  return svg(`<svg viewBox="0 0 ${w} 80" width="${largura * w / 60}" height="${largura * 4 / 3}" overflow="visible" aria-hidden="true">
+<ellipse cx="30" cy="78.500" rx="18" ry="3" fill="#0f172a" opacity=".22"/>
+<g class="alp">${mochila}${perna(20.5, 'e', 0)}${perna(30.5, 'd', 0)}${braco(-1)}${braco(1)}
+<path d="M19 43q0-8 11-8t11 8v12q0 4-4 4H23q-4 0-4-4z" fill="${jaq}" ${t}/><path d="M36 38q4 2 4 8v9q0 3-4 3z" fill="${j2}" opacity=".55"/>${roupa}
+<rect x="19.500" y="55" width="21" height="3.500" fill="#3f2a14"/><rect x="27.500" y="54.500" width="5" height="4.500" rx="1" fill="#facc15" ${t}/>
+${a.mochila ? `<path d="M22.500 37q-2 8 0 15M37.500 37q2 8 0 15" fill="none" stroke="#78350f" stroke-width="2.200"/>` : ''}
+<g class="cabeca">${atras}<circle cx="15" cy="25" r="3.200" fill="${pele}" ${t}/><circle cx="45" cy="25" r="3.200" fill="${pele}" ${t}/>
+<path d="M30 7c10 0 15 7 15 16 0 10-7 15-15 15s-15-5-15-15c0-9 5-16 15-16z" fill="${pele}" ${t}/><path d="M39 13q8 12-2 21 9-3 8-13-1-6-6-8z" fill="${p2}" opacity=".5"/>
+${olhos}<path d="M20.500 19.500q3-2 6-.5M33.500 19q3-1.500 6 .5" fill="none" stroke="${a.penteado === 3 ? p2 : tom(cab, -0.2)}" stroke-width="1.400" stroke-linecap="round"/>
+<ellipse cx="19.500" cy="30" rx="2.800" ry="1.700" fill="#fb7185" opacity=".5"/><ellipse cx="40.500" cy="30" rx="2.800" ry="1.700" fill="#fb7185" opacity=".5"/>
+<path d="M29 27.500q1 1.200 2 0" fill="none" stroke="${p2}" stroke-width="1.200"/><path d="M25.500 31q4.500 6 9 0z" fill="#7f1d1d" ${t}/><path d="M28 33.500q2 1.500 4 0" fill="none" stroke="#fb7185" stroke-width="1.300"/>
+${franja}${acess}${chapeu}</g>${extras}</g>${bichinho(a.pet)}</svg>`, { class: 'boneco' });
+}
+
+function editorAvatar(inicial, aoMudar, itens = []) {
+  const a = avatarPadrao(inicial);
+  const previa = el('div', { class: 'previa' });
+  const linhas = el('div', { class: 'pecas' });
+  const pintar = () => {
+    previa.replaceChildren(bonequinho(a, 110, itens));
+    linhas.replaceChildren(...Object.entries(ROTULOS).map(([k, nome]) => {
+      const lista = PECAS[k], cor = String(lista[0]).startsWith('#');
+      const mudar = (v) => { a[k] = (v + lista.length) % lista.length; Som.tocar('clique'); pintar(); aoMudar?.({ ...a }); };
+      return el('div', { class: 'peca' }, el('strong', {}, nome),
+        cor ? el('div', { class: 'linha' }, lista.map((c, i) => el('button', { type: 'button', class: 'cor' + (a[k] === i ? ' sel' : ''), style: 'background:' + c, 'aria-label': `${nome} ${i + 1}`, onclick: () => mudar(i) })))
+          : el('div', { class: 'linha' }, el('button', { type: 'button', class: 'seta', 'aria-label': nome + ' anterior', onclick: () => mudar(a[k] - 1) }, '◀'), el('span', { class: 'valor' }, lista[a[k]]), el('button', { type: 'button', class: 'seta', 'aria-label': 'Próximo ' + nome, onclick: () => mudar(a[k] + 1) }, '▶')));
+    }));
+  };
+  pintar();
+  const sorte = el('button', { type: 'button', class: 'btn claro', onclick: () => { Object.assign(a, avatarAleatorio()); pintar(); aoMudar?.({ ...a }); } }, '🎲 Sortear');
+  return { no: el('div', { class: 'editor' }, el('div', {}, previa, sorte), linhas), ler: () => ({ ...a }) };
+}
+
+/* ===== extras (bichos, monstro, mapa) ===== */
+function bichinho(pet) {
+  const t = 'stroke="#1e293b" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"';
+  const olho = (x, y, r = 1.8) => `<g class="olhos"><circle cx="${x}" cy="${y}" r="${r}" fill="#1e293b"/><circle cx="${x + r * 0.35}" cy="${y - r * 0.35}" r="${r * 0.38}" fill="#fff"/></g>`;
+  const blush = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="1.8" ry="1.1" fill="#fb7185" opacity=".6"/>`;
+  const patas = (xs, y, cor, casco) => xs.map((x) => `<path d="M${x} ${y}h3.600v${78 - y}h-3.600z" fill="${cor}" ${t}/><path d="M${x} 76h3.600v2.500h-3.600z" fill="${casco}"/>`).join('');
+  const D = [null,
+    // lhama
+    `${patas([66, 71, 79, 84], 67, '#fde8c4', '#78350f')}<path d="M64 62q-1-8 9-8h11q7 2 5 11-2 7-12 6H71q-7 0-7-9z" fill="#fef3c7" ${t}/><circle cx="89" cy="57" r="3.500" fill="#fef3c7" ${t}/>
+<path d="M65 60V45q0-5 6-5t6 5v14l-4 5z" fill="#fef3c7" ${t}/><path d="M66 41l-2-10q5 1 6 9M73 40l3-10q4 4 1 12" fill="#fef3c7" ${t}/><path d="M66 38l-.500-4M75.500 38l1.500-4" stroke="#fda4af" stroke-width="1.500"/>
+<ellipse cx="67" cy="50" rx="6.500" ry="5" fill="#fff7ed" ${t}/>${olho(68, 45)}${olho(75, 45)}<path d="M64.500 49h3M66 49v2.500q-1.500 1.500-3 0M66 51.500q1.500 1.500 3 0" fill="none" ${t}/>${blush(74.500, 50)}<path d="M67 41q1-4 4-3 3-2 4 3" fill="#fff" ${t}/>
+<path d="M66 55q6 4 11 0" fill="none" stroke="#db2777" stroke-width="2.400"/><path d="M74 56h13v9q-6.500 3-13 0z" fill="#db2777" ${t}/><path d="M74 59.500h13" stroke="#fde047" stroke-width="1.800"/><path d="m76 63 2-2 2 2 2-2 2 2 2-2" fill="none" stroke="#67e8f9" stroke-width="1"/>`,
+    // cabrito
+    `${patas([66, 71, 80, 85], 68, '#e2e8f0', '#334155')}<ellipse cx="78" cy="65" rx="12.500" ry="8" fill="#f1f5f9" ${t}/><path d="M89 60q5-4 3-8-3 2-5 5" fill="#f1f5f9" ${t}/>
+<path d="M65 45q-1-11 9-12-3 5-2 11M72 45q4-9 12-7-6 2-7 9" fill="#d6a35c" ${t}/><path d="M64 52q-8 1-8-3 3-4 9-2M77 52q8 2 9-2-3-4-10-2" fill="#cbd5e1" ${t}/>
+<path d="M62 53q0-10 9-10t9 10q0 6-4 9h-10q-4-3-4-9z" fill="#f8fafc" ${t}/><ellipse cx="71" cy="58" rx="6" ry="4.500" fill="#e2e8f0" ${t}/>${olho(66.500, 51)}${olho(75.500, 51)}<path d="M69 57h.100M73 57h.100" stroke="#1e293b" stroke-width="1.600"/><path d="M69 60q2 1.500 4 0" fill="none" ${t}/><path d="M69.500 62.500l1.500 6 1.500-6" fill="#cbd5e1" ${t}/>${blush(64.500, 56)}${blush(77.500, 56)}`,
+    // condor (voando)
+    `<g class="voa"><g class="asa"><path d="M70 18Q60 4 48 8q4 2 3 5-4 0-6 3 6 0 7 3-3 1-4 4 10 4 22-1z" fill="#334155" ${t}/></g><g class="asa d"><path d="M80 18q8-14 17-9-4 1-3 4 3 0 5 3-5 0-6 3 3 1 3 4-8 3-16-1z" fill="#334155" ${t}/></g>
+<ellipse cx="75" cy="22" rx="8" ry="10" fill="#1f2937" ${t}/><path d="m71 31-2 6 6-3 5 3-1-7z" fill="#334155" ${t}/><path d="M68 17q7 6 14 0 1 6-7 6t-7-6z" fill="#f8fafc" ${t}/>
+<circle cx="75" cy="11" r="7" fill="#fda4af" ${t}/><path d="M72 4.500q2-4 5-1 2 1 1 3z" fill="#e11d48" ${t}/>${olho(72.500, 10, 1.7)}${olho(78, 10, 1.7)}<path d="m73 13.500 2.500 5 2.500-5z" fill="#facc15" ${t}/><path d="M72 33v3M78 33v3" stroke="#f59e0b" stroke-width="1.800"/></g>`,
+    // gato montês
+    `<g class="rabo"><path d="M85 72q11-1 7-17" fill="none" stroke="#1e293b" stroke-width="6.500" stroke-linecap="round"/><path d="M85 72q11-1 7-17" fill="none" stroke="#fb923c" stroke-width="4.500" stroke-linecap="round"/><path d="M92.500 58l-.500-3" stroke="#fff7ed" stroke-width="4.500" stroke-linecap="round"/></g>
+<path d="M66 77q-3-15 10-15t11 15z" fill="#fb923c" ${t}/><path d="M72 77q-1-10 5-10t4 10z" fill="#ffedd5"/><path d="M69 74v4h5v-3M80 75v3h5v-4" fill="#ffedd5" ${t}/><path d="M84 68l3 1M84 72h3.500" stroke="#c2410c" stroke-width="1.500"/>
+<path d="m62 55-1-13 9 5h7l9-5-1 13q0 11-11.500 11T62 55z" fill="#fb923c" ${t}/><path d="m63 46 .500 6 4-3.500zM83.500 46l-.500 6-4-3.500z" fill="#fda4af"/><path d="M73.500 47v5M70 48l1 3.500M77 48l-1 3.500" stroke="#c2410c" stroke-width="1.600"/>
+<ellipse cx="73.500" cy="60.500" rx="6" ry="4" fill="#ffedd5"/>${olho(68.500, 55.500, 2.2)}${olho(78.500, 55.500, 2.2)}<path d="m72 58.500 1.500 1.500 1.500-1.500z" fill="#e11d48"/><path d="M73.500 60q-1 2.500-3 1.500M73.500 60q1 2.500 3 1.500M66 59l-6-1M66 61.500l-6 1.500M81 59l6-1M81 61.500l6 1.500" fill="none" stroke="#1e293b" stroke-width=".7"/>`,
+    // capivara
+    `${patas([65, 71, 81, 86], 71, '#92603a', '#3f2a14')}<path d="M67 61q10-6 20 0 7 5 3 12-12 5-24 0z" fill="#b07d4f" ${t}/>
+<ellipse cx="64" cy="48" rx="3" ry="3.500" fill="#92603a" ${t}/><ellipse cx="78" cy="48" rx="3" ry="3.500" fill="#92603a" ${t}/><path d="M60 58q0-12 12-12t10 13v6q-2 5-12 4t-10-11z" fill="#c08a58" ${t}/><path d="M58 60q0-5 8-4t7 7q-1 5-8 4t-7-7z" fill="#92603a" ${t}/><path d="M61 59.500h.100M66 59h.100" stroke="#1e293b" stroke-width="2"/><path d="M62 64q3 2 6 0" fill="none" ${t}/><path d="M68 54q2-2 4 0M76 53q2-2 3.500 0" fill="none" stroke="#1e293b" stroke-width="1.600"/>${blush(77.500, 58)}
+<g class="voa"><circle cx="71" cy="42" r="4.500" fill="#fb923c" ${t}/><path d="M71 37.500q1-4 5-3-1 4-5 3z" fill="#22c55e" ${t}/></g>`,
+    // pinguim
+    `<path d="M66 60q-8 4-6 11 5-1 8-6M86 60q8 4 6 11-5-1-8-6" fill="#1e3a5f" ${t}/><path d="M65 58q0-15 11-15t11 15v9q0 9-11 9t-11-9z" fill="#1e3a5f" ${t}/><path d="M69 57q1-8 7-3 6-5 7 3v10q-1 7-7 7t-7-7z" fill="#f8fafc"/>
+${olho(72, 55, 2)}${olho(80, 55, 2)}<path d="m73 59 3 5 3-5q-3-2-6 0z" fill="#f59e0b" ${t}/>${blush(69.500, 60)}${blush(82.500, 60)}<path d="M67 79q2-5 7-3v3zM85 79q-2-5-7-3v3z" fill="#f59e0b" ${t}/><path d="M66 64q10 6 20 0v4q-10 6-20 0z" fill="#dc2626" ${t}/><path d="M80 69l5-1 2 8-5 1z" fill="#dc2626" ${t}/>`,
+  ];
+  return D[pet] ? `<g class="pet pet${pet}">${D[pet]}</g>` : '';
+}
+const ieti = (largura = 120, caido = false) => svg(`<svg viewBox="0 0 100 100" width="${largura}" height="${largura}" aria-label="Iéti"><g stroke="#0f172a" stroke-width="1.5"><path d="M18 55Q0 62 8 85l14-8M82 55q18 7 10 30l-14-8" fill="#e0f2fe"/><path d="M22 96V42Q22 8 50 8t28 34v54H60l-4-14H44l-4 14z" fill="#f0f9ff"/><path d="M33 38q17-16 34 0v14q-17 18-34 0z" fill="#93c5fd"/><path d="M30 14 20 2l-1 20M70 14 80 2l1 20" fill="#a8a29e"/></g>${caido ? '<path d="m39 37 7 7m0-7-7 7M54 37l7 7m0-7-7 7" stroke="#0f172a" stroke-width="2.5"/><path d="M40 57q10-8 20 0" fill="none" stroke="#0f172a" stroke-width="2.5"/>' : '<circle cx="42" cy="40" r="3.5"/><circle cx="58" cy="40" r="3.5"/><path d="m36 31 11 5M64 31l-11 5" stroke="#0f172a" stroke-width="2.5"/><path d="M39 52h22q-11 14-22 0z" fill="#7f1d1d"/><path d="m43 52 3 5 3-5M52 52l3 5 3-5" fill="#fff"/>'}</svg>`, { class: 'boneco' });
+function painelModo(x) {
+  if (x?.ieti) {
+    const { vida, resta } = x.ieti;
+    return el('div', { class: 'cartao chefe' }, ieti(90, !resta), el('div', { style: 'flex:1' }, el('strong', {}, resta ? '👹 Iéti das Neves' : '💥 O Iéti caiu!'), el('div', { class: 'barra vida' }, el('i', { style: `width:${(100 * resta) / vida}%` })), el('span', {}, `Vida: ${resta}/${vida}. Cada acerto da turma tira 1.`)));
+  }
+  if (x?.guerra) {
+    const { vermelha, azul } = x.guerra, pos = 50 + ((azul - vermelha) / (vermelha + azul + 400)) * 45;
+    return el('div', { class: 'cartao' }, el('div', { class: 'linha', style: 'justify-content:space-between' }, el('strong', {}, `🔴 Cordada Vermelha: ${vermelha} m`), el('strong', {}, `${azul} m :Cordada Azul 🔵`)), el('div', { class: 'corda' }, el('span', { style: `left:${pos}%` }, '🚩')));
+  }
+  return null;
+}
+const listaTitulos = (t) => (t?.length ? el('div', { class: 'grade' }, t.map((x) => el('div', { class: 'cartao' }, el('strong', {}, `${x.icone} ${x.titulo}`), el('span', {}, x.nome)))) : null);
+
+// Mapa-múndi em quadradinhos: cada acerto da vida pinta um.
+const MUNDO = [
+  '....................................',
+  '..####.....##...........########....',
+  '.########..##....####.############..',
+  '..#######.......#################...',
+  '...######.......###############.#...',
+  '....####........######.########.....',
+  '.....##.#......#######..##.###......',
+  '......###......########.#...##......',
+  '......#####....########.....###.....',
+  '.......####......#####.......##.##..',
+  '.......###.......####.........####..',
+  '.......##........##.#........######.',
+  '.......##........##...........#.##..',
+  '.......#..........................#.',
+  '....................................',
+  '...######################.#######...',
+];
+function mapaMundi(pintados) {
+  let n = 0, total = 0, d = '';
+  MUNDO.forEach((l, y) => [...l].forEach((c, x) => { if (c !== '#') return; total++; d += `<rect x="${x * 10}" y="${y * 10}" width="9" height="9" rx="2" fill="${n++ < pintados ? PECAS.jaqueta[[3, 0, 2, 7, 4][(x + y) % 5]] : '#cbd5e1'}"/>`; }));
+  return el('div', {}, svg(`<svg viewBox="0 0 360 160" role="img" aria-label="Mapa-múndi de conquistas">${d}</svg>`, { class: 'mundo' }), el('p', {}, `🗺️ ${Math.min(pintados, total)} de ${total} pedaços pintados`));
+}
+
+/* ===== sons e confete ===== */
+const Som = {
+  mudo: guardar.ler('mudo') === '1', ctx: null,
+  nota(freq, inicio, dur, tipo = 'triangle', vol = 0.12) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + inicio;
+    o.type = tipo; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+  },
+  tocar(nome) {
+    if (this.mudo) return;
+    try {
+      this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const n = (...a) => this.nota(...a);
+      if (nome === 'acerto') { n(523, 0, .12); n(659, .09, .12); n(784, .18, .22); }
+      else if (nome === 'erro') { n(220, 0, .18, 'sawtooth', .08); n(155, .15, .35, 'sawtooth', .08); }
+      else if (nome === 'combo') { [659, 784, 988, 1319].forEach((f, i) => n(f, i * .07, .15, 'square', .06)); }
+      else if (nome === 'tique') n(880, 0, .05, 'square', .04);
+      else if (nome === 'clique') n(440, 0, .05, 'triangle', .05);
+      else if (nome === 'entrou') { n(587, 0, .08); n(880, .07, .14); }
+      else if (nome === 'vitoria') { [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => n(f, i * .13, i === 7 ? .6 : .14, 'square', .07)); }
+    } catch { /* sem áudio neste aparelho */ }
+  },
+};
+function confete(qtd = 110) {
+  const caixa = el('div', { class: 'confete', 'aria-hidden': 'true' }, Array.from({ length: qtd }, () => el('i', { style: `left:${Math.random() * 100}%;background:${PECAS.jaqueta[Math.floor(Math.random() * 8)]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.4 + Math.random() * 2}s` })));
+  document.body.append(caixa); setTimeout(() => caixa.remove(), 6500);
+}
+function podio(top, equipes) {
+  const lista = equipes ? equipes.map((e) => ({ nome: 'Cordada ' + e.equipe, altitude: e.altitude, membros: e.membros.join(', ') })) : top;
+  const ordem = [1, 0, 2].filter((i) => lista[i]);
+  return el('div', { class: 'podio' }, ordem.map((i) => el('div', { class: 'lugar l' + i },
+    !equipes && bonequinho(lista[i].avatar, i ? 56 : 74), el('strong', {}, lista[i].nome + (lista[i].eu ? ' (você)' : '')), lista[i].membros && el('span', { class: 'pequeno' }, lista[i].membros),
+    el('span', {}, lista[i].altitude + ' m'), el('div', { class: 'degrau' }, ['🥇', '🥈', '🥉'][i]))));
+}
+
+/* ===== paisagens (ilustrações próprias) ===== */
+function paisagemSvg(chave) {
+  const ceu = '<rect width="400" height="220" fill="#bae6fd"/><circle cx="345" cy="42" r="20" fill="#fde047"/>';
+  const mar = (y) => `<rect y="${y}" width="400" height="${220 - y}" fill="#0284c7"/><path d="M20 ${y + 20}q10-6 20 0t20 0M250 ${y + 34}q10-6 20 0t20 0M120 ${y + 44}q10-6 20 0t20 0" fill="none" stroke="#e0f2fe" stroke-width="2"/>`;
+  const chao = (y, c = '#65a30d') => `<rect y="${y}" width="400" height="${220 - y}" fill="${c}"/>`;
+  const arvore = (x, y) => `<path d="M${x} ${y}v-9" stroke="#713f12" stroke-width="3"/><circle cx="${x}" cy="${y - 13}" r="7" fill="#166534"/>`;
+  const alto = (fundo, formas) => `<rect width="400" height="220" fill="${fundo}"/>${formas}`;
+  const D = {
+    montanha: ceu + '<path d="M40 180 200 25 360 180z" fill="#64748b"/><path d="M165 59 200 25l36 35-17-7-16 14-17-16z" fill="#fff"/><path d="M0 180 80 100l80 80z" fill="#94a3b8"/>' + chao(176) + arvore(50, 196) + arvore(340, 202),
+    ilha: ceu + mar(110) + '<ellipse cx="200" cy="155" rx="110" ry="26" fill="#fde68a"/><ellipse cx="200" cy="146" rx="75" ry="18" fill="#65a30d"/>' + arvore(175, 146) + arvore(215, 141) + arvore(245, 150),
+    vulcao: ceu + '<path d="M60 185 165 70h70l105 115z" fill="#57534e"/><path d="M165 70h70l-12 20-8-6-9 52-12-48-15 4z" fill="#ea580c"/><g fill="#9ca3af"><circle cx="195" cy="48" r="18"/><circle cx="222" cy="32" r="22"/><circle cx="250" cy="20" r="17"/></g>' + chao(180),
+    duna: ceu + '<path d="M0 150q90-90 190-5 80-70 210-15v90H0z" fill="#fbbf24"/><path d="M0 190q130-90 250-10 70-40 150-15v55H0z" fill="#f59e0b"/><path d="M95 106q35 5 95 39-50 0-80 25 15-35-15-64z" fill="#d97706"/>',
+    planalto: ceu + '<path d="M45 180 75 95l25-12h195l30 14 30 83z" fill="#b45309"/><path d="M75 95l25-12h195l30 14z" fill="#65a30d"/><path d="M95 120v45M140 105v60M260 112v55M300 125v42" stroke="#7c2d12" stroke-width="3"/>' + chao(176, '#a3b86c'),
+    planicie: ceu + chao(112, '#84cc16') + '<path d="M0 150h400" stroke="#65a30d" stroke-width="3"/><path d="M170 112q60 30 0 55t30 53h55q-80-30-15-55t-55-53z" fill="#38bdf8"/>' + arvore(60, 150) + arvore(85, 175) + arvore(320, 140) + arvore(345, 190),
+    canion: ceu + '<path d="M0 75h130l15 35-5 20 28 45-8 45H0z" fill="#c2410c"/><path d="M400 75H265l-18 40 8 22-26 42 6 41h165z" fill="#ea580c"/><path d="M168 220q30-30 22-45h16q-5 20 29 45z" fill="#0284c7"/><path d="M0 105h135M0 140h145M262 105h138M245 150h155" stroke="#7c2d12" stroke-width="3"/>',
+    falesia: ceu + mar(135) + '<path d="M0 62h170l18 30-10 28 20 32-12 68H0z" fill="#b45309"/><path d="M0 62h170l8 13H0z" fill="#65a30d"/><path d="M5 105h175M5 150h185" stroke="#7c2d12" stroke-width="3"/><path d="M190 155q18-22 28 0t30 3" fill="none" stroke="#fff" stroke-width="5"/>' + arvore(55, 62),
+    meandro: alto('#84cc16', '<path d="M-10 45C140 0 140 120 60 120s-40 90 70 60 40-150 140-140 0 120 60 130 40-40 90-60" fill="none" stroke="#fde68a" stroke-width="30"/><path d="M-10 45C140 0 140 120 60 120s-40 90 70 60 40-150 140-140 0 120 60 130 40-40 90-60" fill="none" stroke="#0284c7" stroke-width="18"/>' + arvore(210, 190) + arvore(35, 190) + arvore(330, 70)),
+    delta: alto('#0284c7', '<path d="M0 0h400v70L315 105 200 200 85 105 0 70z" fill="#84cc16"/><path d="M200 0v70M200 70 112 135M200 70l-25 108M200 70l35 105M200 70l92 58" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/>'),
+    peninsula: alto('#0284c7', '<path d="M0 0h110q-20 70 35 78t90 5q110 5 100 65t-100 40q-70-15-80-60t-65-20q-30 40-20 112H0z" fill="#84cc16" stroke="#fde68a" stroke-width="6"/>' + arvore(260, 140) + arvore(50, 90)),
+    arquipelago: alto('#0284c7', [[80, 65, 42, 26], [180, 105, 30, 20], [265, 75, 22, 16], [290, 155, 46, 28], [130, 168, 24, 14], [345, 70, 12, 9]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#84cc16" stroke="#fde68a" stroke-width="6"/>`).join('')),
+  };
+  return D[chave] ? svg(`<svg viewBox="0 0 400 220" role="img" aria-label="Ilustração de uma paisagem">${D[chave]}</svg>`, { class: 'paisagem' }) : null;
+}
+const FIGURAS = { '': 'Sem imagem', montanha: 'Montanha', ilha: 'Ilha', vulcao: 'Vulcão', duna: 'Dunas', planalto: 'Planalto', planicie: 'Planície', canion: 'Cânion', falesia: 'Falésia', meandro: 'Meandros', delta: 'Delta', peninsula: 'Península', arquipelago: 'Arquipélago' };
+
+/* ===== qr code ===== */
+// Gerador de QR (modo byte, correção M, versões 1 a 10), sem bibliotecas.
+function matrizQr(texto) {
+  const dados = new TextEncoder().encode(texto);
+  const ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLOCOS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5], TOTAL = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+  const ALINHA = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  let v = 0, cap = 0, bitsTam = 8;
+  for (; v < 10; v++) { cap = TOTAL[v] - ECC[v] * BLOCOS[v]; bitsTam = v < 9 ? 8 : 16; if (4 + bitsTam + dados.length * 8 <= cap * 8) break; }
+  if (v === 10) return null;
+  const bits = [];
+  const por = (n, t) => { for (let i = t - 1; i >= 0; i--) bits.push((n >>> i) & 1); };
+  por(4, 4); por(dados.length, bitsTam); dados.forEach((b) => por(b, 8));
+  por(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0; cw.length < cap; p ^= 1) cw.push(p ? 17 : 236);
+  const mul = (a, b) => { let r = 0; for (let i = 7; i >= 0; i--) { r = (r << 1) ^ ((r >>> 7) * 0x11d); r ^= ((b >>> i) & 1) * a; } return r & 255; };
+  const grau = ECC[v], ger = new Array(grau).fill(0); ger[grau - 1] = 1;
+  for (let i = 0, raiz = 1; i < grau; i++) { for (let j = 0; j < grau; j++) { ger[j] = mul(ger[j], raiz); if (j + 1 < grau) ger[j] ^= ger[j + 1]; } raiz = mul(raiz, 2); }
+  const resto = (bloco) => { const r = new Array(grau).fill(0); for (const b of bloco) { const f = b ^ r.shift(); r.push(0); ger.forEach((g, i) => (r[i] ^= mul(g, f))); } return r; };
+  const n = BLOCOS[v], curto = Math.floor(cap / n), longos = cap % n, blocos = [], corr = [];
+  for (let i = 0, p = 0; i < n; i++) { const t = curto + (i >= n - longos ? 1 : 0); blocos.push(cw.slice(p, p + t)); corr.push(resto(blocos[i])); p += t; }
+  const final = [];
+  for (let i = 0; i <= curto; i++) blocos.forEach((b) => i < b.length && final.push(b[i]));
+  for (let i = 0; i < grau; i++) corr.forEach((c) => final.push(c[i]));
+  const ver = v + 1, tam = ver * 4 + 17;
+  const m = Array.from({ length: tam }, () => new Array(tam).fill(false)), fixo = Array.from({ length: tam }, () => new Array(tam).fill(false));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < tam && y < tam) { m[y][x] = !!c; fixo[y][x] = true; } };
+  for (let i = 0; i < tam; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [tam - 4, 3], [3, tam - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)); set(cx + dx, cy + dy, d !== 2 && d !== 4); }
+  const al = ALINHA[v];
+  al.forEach((cy, i) => al.forEach((cx, j) => { if ((!i && !j) || (!i && j === al.length - 1) || (i === al.length - 1 && !j)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  // formato: correção M (00) e máscara 0
+  let r = 0; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+  const fmt = (r & 1023) ^ 0x5412, bit = (x, i) => (x >>> i) & 1;
+  for (let i = 0; i <= 5; i++) set(8, i, bit(fmt, i));
+  set(8, 7, bit(fmt, 6)); set(8, 8, bit(fmt, 7)); set(7, 8, bit(fmt, 8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, bit(fmt, i));
+  for (let i = 0; i < 8; i++) set(tam - 1 - i, 8, bit(fmt, i));
+  for (let i = 8; i < 15; i++) set(8, tam - 15 + i, bit(fmt, i));
+  set(8, tam - 8, true);
+  if (ver >= 7) { let e = ver; for (let i = 0; i < 12; i++) e = (e << 1) ^ ((e >>> 11) * 0x1f25); const vi = (ver << 12) | e; for (let i = 0; i < 18; i++) { const a = tam - 11 + (i % 3), b = Math.floor(i / 3); set(a, b, bit(vi, i)); set(b, a, bit(vi, i)); } }
+  let k = 0;
+  for (let dir = tam - 1; dir >= 1; dir -= 2) {
+    if (dir === 6) dir = 5;
+    for (let i = 0; i < tam; i++) for (let j = 0; j < 2; j++) {
+      const x = dir - j, y = ((dir + 1) & 2) === 0 ? tam - 1 - i : i;
+      if (fixo[y][x]) continue;
+      let c = k < final.length * 8 ? (final[k >>> 3] >>> (7 - (k & 7))) & 1 : 0; k++;
+      if ((x + y) % 2 === 0) c ^= 1;
+      m[y][x] = !!c;
+    }
+  }
+  return m;
+}
+function qrCode(texto) {
+  const m = matrizQr(texto);
+  if (!m) return null;
+  const t = m.length + 8;
+  const d = m.map((l, y) => l.map((c, x) => (c ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
+  return svg(`<svg viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code para entrar na sala"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`, { class: 'qr' });
+}
+
+/* ===== lobby (acampamento andável) ===== */
+const GESTOS = ['👋', '😂', '🔥', '❓', '😎', '❤️', '🕺', '🌀'];
+const CENARIOS = ['☀️ Dia', '❄️ Neve', '🏜️ Deserto', '🌳 Floresta', '🌙 Noite'];
+const CLIMAS = ['Limpo', '🌧️ Chuva', '🌨️ Nevasca', '⛈️ Tempestade'];
+const TONS = [['#bae6fd', '#64748b', '#65a30d', '#d6b27a'], ['#cbd5e1', '#94a3b8', '#f1f5f9', '#cbd5e1'], ['#fed7aa', '#c2410c', '#fbbf24', '#fde68a'], ['#a7f3d0', '#065f46', '#15803d', '#a16207'], ['#1e1b4b', '#334155', '#14532d', '#78716c']];
+const cenarioLobby = (i = 0) => svg(('<svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="200" fill="#bae6fd"/><path d="M0 95 70 25l60 60 55-55 85 75 50-55 80 60v100H0z" fill="#64748b"/><path d="m52 43 18-18 17 17-10-3-8 7-8-6zM167 48l18-18 20 18-12-2-8 7-8-8z" fill="#fff"/><path d="M0 92q100-18 200 0t200-2v110H0z" fill="#65a30d"/><path d="M175 200q50-40 10-65t25-43" fill="none" stroke="#d6b27a" stroke-width="20" opacity=".8"/></svg>').replace(/#bae6fd|#64748b|#65a30d|#d6b27a/g, (c) => TONS[i][['#bae6fd', '#64748b', '#65a30d', '#d6b27a'].indexOf(c)]), { class: 'fundo' });
+
+// controlar: URL do lobby do aluno (ou null para o professor, que só assiste).
+function criarLobby({ buscar, controlar, aoStatus, aoRemover }) {
+  const chao = el('div', { class: 'campo', tabindex: 0, 'aria-label': 'Acampamento: toque para andar ou use as setas' }, cenarioLobby(),
+    [['⛺', 12, 52], ['🔥', 50, 70], ['⛺', 86, 56], ['🌲', 4, 78], ['🌲', 95, 82], ['🚩', 70, 47]].map(([i, x, y]) => el('span', { class: 'objeto', style: `left:${x}%;top:${y}%;z-index:${y}` }, i)));
+  const contador = el('strong', {}, 'Montando acampamento…');
+  const pergunta = el('div'), itens = el('div'), clima = el('div'), zonas = el('div', { class: 'zonas' });
+  chao.append(itens, zonas, clima);
+  let cen = 0, tempo = 0, catados = 0, dono = null, rodada = '';
+  const ambiente = (d) => {
+    if (d.cenario !== cen) { cen = d.cenario; chao.querySelector('.fundo').replaceWith(cenarioLobby(cen)); }
+    if (d.clima !== tempo) {
+      tempo = d.clima; clima.className = 'clima' + (tempo === 3 ? ' raios' : '');
+      clima.replaceChildren(...Array.from({ length: tempo ? 40 : 0 }, () => el('i', { style: `left:${Math.random() * 100}%;animation-duration:${(tempo === 2 ? 4 : 0.9) + Math.random()}s;animation-delay:-${Math.random() * 4}s` }, tempo === 2 ? '❄️' : '💧')));
+    }
+    itens.replaceChildren(...d.cristais.map((c) => el('span', { class: 'item', style: `left:${c.x}%;top:${c.y}%` }, '💎')), ...(d.bau ? [el('span', { class: 'item', style: `left:${d.bau.x}%;top:${d.bau.y}%` }, d.bau.dono ? '📭' : '🎁')] : []));
+    if (d.catados > catados) Som.tocar('acerto');
+    catados = d.catados || 0;
+    if (d.bau?.dono && dono === null) { avisar(`🎁 ${d.bau.dono} achou o baú escondido! (+10 cristais)`); Som.tocar('combo'); }
+    dono = d.bau?.dono ?? dono;
+  };
+  const quizChao = (d) => {
+    const c = d.chao;
+    if (!c || d.status !== 'EM_ANDAMENTO') { pergunta.replaceChildren(); zonas.replaceChildren(); return; }
+    const letras = 'ABCD';
+    zonas.replaceChildren(...c.alternativas.map((_, i) => el('div', { class: c.revelada ? (i === c.correta ? 'boa' : 'ma') : '' }, letras[i])));
+    pergunta.replaceChildren(el('div', { class: 'cartao' }, el('span', { class: 'selo' }, `Rodada ${c.i + 1}/${c.total} • ${c.revelada ? 'Resultado' : '⏱️ ' + c.restante + 's: corra até a resposta!'}`), el('h2', {}, c.enunciado), c.figura && el('div', { class: 'mini' }, paisagemSvg(c.figura)), c.alternativas.map((a, i) => el('div', {}, el('strong', {}, letras[i] + ') '), a, c.revelada && i === c.correta ? ' ✅' : '')), c.revelada && el('p', {}, c.explicacao)));
+    const chave = c.i + (c.revelada ? 'r' : '');
+    if (chave !== rodada) { rodada = chave; Som.tocar(c.revelada ? 'combo' : 'entrou'); }
+  };
+  const bonecos = new Map(), teclas = new Set();
+  let eu = null, alvo = null, gesto = null, vivo = true, quadro, timer, antes = performance.now(), conhecidos = null;
+  const posicionar = (b, x, y) => { b.no.style.left = x + '%'; b.no.style.top = y + '%'; b.no.style.zIndex = Math.round(y); };
+  const criar = (j) => {
+    const corpo = el('div', { class: 'corpo' }), balao = el('span', { class: 'balao' }), nome = el('span', { class: 'nome' });
+    const no = el('div', { class: 'jogador' + (j.eu ? ' eu' : '') }, balao, corpo, nome);
+    if (aoRemover) { no.classList.add('removivel'); no.onclick = () => confirm(`Remover ${j.nome} da sala?`) && aoRemover(j.chave); }
+    chao.append(no);
+    return { no, corpo, balao, nome, desenho: '' };
+  };
+  const atualizar = (d) => {
+    const vistos = new Set();
+    let online = 0, novos = false;
+    for (const j of d.jogadores) {
+      vistos.add(j.chave); if (j.online) online++;
+      let b = bonecos.get(j.chave);
+      if (!b) { b = criar(j); bonecos.set(j.chave, b); posicionar(b, j.x, j.y); if (conhecidos) novos = true; }
+      const desenho = JSON.stringify(j.avatar);
+      if (desenho !== b.desenho) { b.desenho = desenho; b.corpo.replaceChildren(bonequinho(j.avatar, 52)); }
+      b.corpo.className = 'corpo' + (j.gesto === 6 ? ' dancar' : j.gesto === 7 ? ' girar' : '');
+      b.nome.textContent = j.nome + (j.eu ? ' (você)' : '');
+      b.balao.textContent = j.gesto != null ? GESTOS[j.gesto] : j.online || j.eu ? '' : '💤';
+      b.balao.hidden = !b.balao.textContent;
+      if (j.eu && controlar) { if (!eu) { eu = { b, x: j.x, y: j.y }; posicionar(b, j.x, j.y); } }
+      else { const andou = b.no.style.left !== j.x + '%' || b.no.style.top !== j.y + '%'; b.no.classList.toggle('andando', andou); posicionar(b, j.x, j.y); }
+    }
+    for (const [k, b] of bonecos) if (!vistos.has(k)) { b.no.remove(); bonecos.delete(k); }
+    if (novos) Som.tocar('entrou');
+    conhecidos = true;
+    contador.textContent = `🏕️ ${d.jogadores.length} alpinista(s) na sala • ${online} online${d.catados ? ` • 💎 ${d.catados} catados` : ''}`;
+    ambiente(d); quizChao(d);
+  };
+  const sincronizar = async () => {
+    if (!vivo) return;
+    try {
+      const corpo = controlar ? { x: eu?.x, y: eu?.y, gesto } : null;
+      gesto = null;
+      const d = await buscar(corpo);
+      if (!vivo) return;
+      atualizar(d);
+      aoStatus?.(d);
+    } catch (e) { if (vivo) contador.textContent = '📡 ' + e.message; }
+    if (vivo) timer = setTimeout(sincronizar, controlar ? 800 : 1000);
+  };
+  const andar = (agora) => {
+    if (!vivo) return;
+    const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
+    if (eu) {
+      let dx = (teclas.has('d') ? 1 : 0) - (teclas.has('a') ? 1 : 0), dy = (teclas.has('s') ? 1 : 0) - (teclas.has('w') ? 1 : 0);
+      if (dx || dy) alvo = null;
+      else if (alvo) { dx = alvo.x - eu.x; dy = alvo.y - eu.y; if (Math.hypot(dx, dy) < 0.8) { alvo = null; dx = dy = 0; } }
+      const d = Math.hypot(dx, dy);
+      if (d) { eu.x = Math.min(97, Math.max(3, eu.x + (dx / d) * 30 * dt)); eu.y = Math.min(96, Math.max(48, eu.y + (dy / d) * 30 * dt)); posicionar(eu.b, eu.x, eu.y); }
+      eu.b.no.classList.toggle('andando', !!d);
+    }
+    quadro = requestAnimationFrame(andar);
+  };
+  const TECLAS = { arrowleft: 'a', arrowright: 'd', arrowup: 'w', arrowdown: 's', a: 'a', d: 'd', w: 'w', s: 's' };
+  const apertar = (e) => { const k = TECLAS[e.key.toLowerCase()]; if (!k || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; e.preventDefault(); teclas.add(k); };
+  const soltar = (e) => teclas.delete(TECLAS[e.key.toLowerCase()]);
+  const limparTeclas = () => teclas.clear();
+  if (controlar) {
+    chao.addEventListener('pointerdown', (e) => { const r = chao.getBoundingClientRect(); alvo = { x: Math.min(97, Math.max(3, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(96, Math.max(48, ((e.clientY - r.top) / r.height) * 100)) }; });
+    addEventListener('keydown', apertar); addEventListener('keyup', soltar); addEventListener('blur', limparTeclas);
+    quadro = requestAnimationFrame(andar);
+  }
+  const parar = () => { vivo = false; clearTimeout(timer); cancelAnimationFrame(quadro); removeEventListener('keydown', apertar); removeEventListener('keyup', soltar); removeEventListener('blur', limparTeclas); };
+  aoSair(parar);
+  const barra = controlar && el('div', { class: 'linha gestos' }, GESTOS.map((g, i) => el('button', { type: 'button', 'aria-label': 'Reagir ' + g, onclick: () => { gesto = i; if (eu) { eu.b.balao.textContent = g; eu.b.balao.hidden = false; eu.b.corpo.className = 'corpo' + (i === 6 ? ' dancar' : i === 7 ? ' girar' : ''); } Som.tocar('clique'); } }, g)));
+  sincronizar();
+  return { no: el('div', { class: 'lobby' }, contador, pergunta, chao, barra, controlar && el('p', { class: 'pequeno' }, 'Toque no chão para andar (ou setas / WASD). Cate cristais e procure o baú escondido!'), aoRemover && el('p', { class: 'pequeno' }, 'Nome inadequado? Clique no bonequinho para remover.')), parar };
+}
+
+/* ===== jogos ===== */
+const CONTROLES = {
+  temperatura: ['🌡️ Temperatura média', -30, 45, '°C', 10], umidade: ['💧 Umidade / chuva', 0, 100, '%', 50],
+  altitude: ['⛰️ Altitude', 0, 5000, ' m', 1000], latitude: ['🧭 Latitude (distância do Equador)', 0, 90, '°', 20], solo: ['🌱 Fertilidade do solo', 0, 100, '%', 50],
+};
+const BARRAS = { eco: '💰 Economia', amb: '🌳 Meio Ambiente', soc: '👥 Sociedade' };
+
+// Monta a área de resposta de cada tipo de desafio.
+function desafio(q, enviar) {
+  if (q.tipo === 'QUIZ' || q.tipo === 'DICAS') return { no: el('div', {}, q.figura && paisagemSvg(q.figura), q.dicas && el('ol', {}, q.dicas.map((d) => el('li', {}, '🕵️ ' + d))), el('div', { class: 'alternativas' }, q.alternativas.map((a, i) => el('button', { disabled: q.cortadas?.includes(i), class: q.cortadas?.includes(i) ? 'cortada' : '', onclick: (e) => { e.currentTarget.classList.add('sel'); enviar({ opcao: i }); } }, a)))) };
+  if (q.tipo === 'CRISIS_CARTA') return { no: el('div', { class: 'alternativas' }, q.opcoes.map((a, i) => el('button', { onclick: () => enviar({ opcao: i }) }, '🃏 ' + a))) };
+  if (q.tipo === 'PIN_MAPA') {
+    let ponto = null;
+    const ok = botao('📍 Cravar pino', () => enviar(ponto), 'verde'); ok.disabled = true;
+    const mapa = criarMapa((lat, lng) => { ponto = { lat, lng }; ok.disabled = false; });
+    return { no: el('div', {}, q.dica && el('p', {}, '🔎 Pista: ' + q.dica), mapa.no, el('p', {}, ok)), mapa };
+  }
+  if (q.tipo === 'BIOMA_SIM') {
+    const valores = {};
+    const controles = q.controles.map((k) => {
+      const [nome, min, max, un, ini] = CONTROLES[k]; valores[k] = ini;
+      const saida = el('output', {}, ini + un);
+      return el('label', {}, nome + ': ', saida, el('input', { type: 'range', min, max, value: ini, oninput: (e) => { valores[k] = Number(e.target.value); saida.textContent = valores[k] + un; } }));
+    });
+    return { no: el('div', {}, controles, el('p', {}, botao('🧪 Testar ecossistema', () => enviar({ valores }), 'verde'))) };
+  }
+  const escolhas = [];
+  const total = el('p', { class: 'selo' });
+  const atualizar = () => {
+    let c = 0, d = 0; q.trechos.forEach((t, i) => { const o = t.opcoes[escolhas[i]]; if (o) { c += o.custo; d += o.dias; } });
+    total.textContent = `Gasto: $${c} de $${q.orcamento} • Tempo: ${d} de ${q.prazo} dias`;
+  };
+  atualizar();
+  return { no: el('div', {}, total, q.trechos.map((t, i) => el('fieldset', { class: 'cartao' }, el('legend', {}, '🚚 ' + t.nome), t.opcoes.map((o, j) => el('label', { class: 'linha' }, el('input', { type: 'radio', name: 'trecho' + i, onchange: () => { escolhas[i] = j; atualizar(); } }), `${o.modal} — $${o.custo}, ${o.dias} dia(s)`)))), botao('🚀 Despachar carga', () => { if (q.trechos.some((_, i) => escolhas[i] == null)) return avisar('Escolha um transporte em cada trecho.'); return enviar({ escolhas }); }, 'verde')) };
+}
+
+function cenario(e) {
+  const partes = [];
+  if (e.ponte) {
+    for (const [nome, n] of [['Você', e.ponte.voce], ['🤖 Rival', e.ponte.rival]])
+      partes.push(el('div', {}, `${nome}: ${Math.min(n, e.ponte.meta)}/${e.ponte.meta} blocos`, el('div', { class: 'ponte' }, Array.from({ length: e.ponte.meta }, (_, i) => el('i', { class: i < n ? 'on' : '' })))));
+  } else {
+    const f = e.total ? e.indice / e.total : 0;
+    const m = el('div', { class: 'montanha' });
+    m.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 92,18 100,30 100,100" fill="#1E3A8A" opacity=".85"/></svg>';
+    m.append(el('span', { class: 'alpinista', style: `left:${6 + f * 84}%;bottom:${e.ravina ? 0 : 4 + f * 52}%` }, e.ravina ? '🕳️' : bonequinho(e.avatar, 34, App.eu?.itens || [])), el('span', { class: 'alpinista', style: 'left:92%;bottom:62%' }, '🚩'));
+    partes.push(m);
+  }
+  if (e.barras) partes.push(el('div', { class: 'grade' }, Object.entries(BARRAS).map(([k, n]) => el('div', {}, `${n}: ${e.barras[k]}`, el('div', { class: 'barra' }, el('i', { style: `width:${e.barras[k]}%` }))))));
+  return partes;
+}
+
+function textoResultado(r, q) {
+  const linhas = [];
+  if (r.estourou) linhas.push('⏰ O tempo acabou.');
+  if (r.gabarito && !r.certo) linhas.push('Resposta correta: ' + r.gabarito);
+  if (r.distancia != null) linhas.push(`Seu pino ficou a ${r.distancia} km do alvo.`);
+  if (r.alvo && q.tipo === 'BIOMA_SIM') linhas.push('Faixas ideais: ' + Object.entries(r.alvo).map(([k, [a, b]]) => `${CONTROLES[k][0]} ${a} a ${b}${CONTROLES[k][3]}`).join(' • '));
+  if (r.efeitos) linhas.push(Object.entries(BARRAS).map(([k, n]) => `${n} ${r.efeitos[k] >= 0 ? '+' : ''}${r.efeitos[k]}`).join(' • '));
+  if (r.custo != null) linhas.push(`Sua rota: $${r.custo} em ${r.dias} dias.`);
+  if (r.ganho) linhas.push(`⛰️ +${r.ganho} m`);
+  if (r.evento) linhas.push(r.evento === 'avalanche' ? '🌨️ Avalanche: altitude em dobro!' : '💨 Vento a favor!');
+  if (r.bonus) linhas.push(`🔥 Combo de ${r.combo} acertos seguidos: +${r.bonus} m de bônus!`);
+  if (r.caiu) linhas.push('🕳️ Dois erros seguidos: você escorregou para a Ravina (−200 m). Acerte 3 perguntas seguidas para sair!');
+  if (r.resgatado) linhas.push('🪢 Resgate concluído! De volta à trilha.');
+  return linhas;
+}
+
+// Sala de espera andável, com troca de visual.
+function telaEspera(id, token, e, carregar) {
+  let avatar = e.avatar, indo = false, salvando;
+  const lobby = criarLobby({
+    controlar: true,
+    buscar: (corpo) => api(`/partidas/${id}/lobby`, { token, corpo }),
+    aoStatus: (d) => { if ((e.modo === 'CHAO' ? d.status === 'FINALIZADA' : d.status !== 'AGUARDANDO') && !indo) { indo = true; Som.tocar('combo'); carregar(); } },
+  });
+  const editor = editorAvatar(avatar, (a) => { clearTimeout(salvando); salvando = setTimeout(() => api(`/partidas/${id}/avatar`, { token, corpo: { avatar: a } }).catch((x) => avisar(x.message)), 400); }, App.eu?.itens || []);
+  const vestiario = el('div', { class: 'cartao' }, editor.no); vestiario.hidden = true;
+  const url = `${location.origin}/#/entrar/${e.pin}`;
+  tela(el('div', { class: 'cartao' }, el('h1', {}, e.modo === 'DUELO' ? '⚔️ Arena do duelo' : e.modo === 'CHAO' ? '🏃 Quiz no chão' : '⛺ Acampamento base'),
+    el('p', {}, e.modo === 'DUELO' ? `${e.nome}, mande o código para um colega. O duelo começa quando ele entrar!` : e.modo === 'CHAO' ? `${e.nome}, quando a pergunta aparecer, ande até a área da resposta certa!` : `${e.nome}, você está dentro! Espere o professor iniciar a escalada.`),
+    e.modo === 'DUELO' && el('div', { class: 'entrada' }, el('div', { class: 'codigo' }, e.pin), qrCode(url)),
+    lobby.no, el('p', {}, botao('👕 Customizar alpinista', () => { vestiario.hidden = !vestiario.hidden; }, 'terra'))), vestiario, link('Sair', App.eu ? '#/aluno' : '#/', 'claro'));
+}
+
+function listaRevisao(revisao) {
+  if (!revisao?.length) return el('div', { class: 'cartao certo' }, el('strong', {}, '✨ Nada para revisar: nenhum erro!'));
+  return el('div', {}, el('h2', {}, '🔁 Revisão dos erros'), revisao.map((r) => el('div', { class: 'cartao errado' }, el('p', { class: 'pequeno' }, r.tema), r.figura && el('div', { class: 'mini' }, paisagemSvg(r.figura)), el('strong', {}, r.enunciado), r.gabarito && el('p', {}, '✅ Resposta: ' + r.gabarito), el('p', {}, r.explicacao))));
+}
+const cartoesMedalhas = (ids) => el('div', { class: 'grade' }, ids.filter((m) => App.meta.medalhas[m]).map((m) => { const [i, n, d] = App.meta.medalhas[m]; return el('div', { class: 'cartao certo' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)); }));
+
+async function telaFim(id, token, e) {
+  const v = App.versao;
+  const voltar = el('p', {}, link(e.jogo === 'trilha' ? 'Voltar à trilha' : 'Voltar ao início', e.jogo === 'trilha' ? '#/trilha' : App.eu ? '#/aluno' : '#/', 'claro'));
+  const venceu = e.ponte && e.ponte.voce > e.ponte.rival, empate = e.ponte && e.ponte.voce === e.ponte.rival;
+  const passou = e.jogo === 'trilha' && e.acertos >= Math.ceil(e.total * 0.6);
+  const titulo = e.modo === 'IETI' ? (e.vencido ? '💥 A turma derrotou o Iéti!' : '👹 O Iéti sobreviveu desta vez') : e.jogo === 'treino' ? '🔁 Treino concluído' : e.jogo === 'trilha' ? (passou ? '🚩 Fase conquistada!' : '🥶 Quase! Acerte 60% para subir') : e.ponte ? (venceu ? '🏆 Você venceu o duelo!' : empate ? '🤝 Empate no abismo' : '🤖 O rival venceu desta vez') : '🏁 Fim da expedição';
+  const topo = el('div');
+  tela(el('div', { class: 'cartao entrada' }, bonequinho(e.avatar || App.eu?.avatar, 80, App.eu?.itens || []), el('div', {}, el('h1', {}, titulo), el('p', { class: 'codigo' }, e.altitude + ' m'),
+    el('p', {}, `✅ ${e.acertos} acertos • ❌ ${e.erros} erros • 🕳️ ${e.quedas} quedas • 🔥 maior combo: ${e.maxCombo}`),
+    (e.catados || e.bau) ? el('p', {}, `🏕️ No acampamento: ${e.catados} cristais${e.bau ? ' e o baú escondido!' : ''}`) : null, App.eu ? el('p', {}, `💎 +${e.quartzo} Cristais de Quartzo`) : el('p', { class: 'pequeno' }, 'Crie uma conta para guardar cristais, medalhas e carimbos.'))),
+    painelModo(e), topo, e.medalhas.length ? [el('h2', {}, '🏅 Medalhas desta partida'), cartoesMedalhas(e.medalhas)] : null, listaRevisao(e.revisao), voltar);
+  if (passou || venceu) { confete(); Som.tocar('vitoria'); }
+  if (!e.modo) return;
+  const olhar = async () => {
+    const p = await api(`/partidas/${id}/podio`, { token });
+    if (v !== App.versao) return false;
+    if (!p.finalizada) {
+      topo.replaceChildren(el('div', { class: 'cartao' }, el('strong', {}, p.modo === 'DUELO' ? '⏳ Esperando o adversário terminar…' : `📍 Posição provisória: ${p.posicao}º de ${p.total}`), el('p', { class: 'pequeno' }, p.modo === 'DEVER_CASA' ? 'O resultado final sai no fim do prazo.' : 'O pódio aparece quando a expedição for encerrada.')));
+      return p.modo !== 'DEVER_CASA';
+    }
+    const ganhou = p.modo === 'IETI' ? p.vencido : p.modo === 'DUELO' ? p.posicao === 1 : p.equipes ? p.equipes[0]?.equipe === p.equipe : p.posicao <= 3;
+    const empatou = p.modo === 'DUELO' && p.top.length === 2 && p.top[0].altitude === p.top[1].altitude;
+    topo.replaceChildren(el('div', { class: 'cartao' }, el('h2', {}, p.modo === 'DUELO' ? (empatou ? '🤝 Duelo empatado!' : ganhou ? '⚔️ Você venceu o duelo!' : '⚔️ Seu adversário venceu') : `🏆 Pódio — você ficou em ${p.posicao}º`), p.guerra && el('p', { class: 'selo' }, p.guerra.vermelha === p.guerra.azul ? '🤝 Guerra empatada' : p.guerra.vermelha > p.guerra.azul ? '🔴 A Cordada Vermelha venceu a guerra!' : '🔵 A Cordada Azul venceu a guerra!'), podio(p.top, p.equipes), p.titulos.length ? [el('h2', {}, '🎖️ Títulos da expedição'), listaTitulos(p.titulos)] : null));
+    if (ganhou || empatou) confete();
+    Som.tocar('vitoria');
+    return false;
+  };
+  if (await olhar()) repetir(olhar, 3000);
+}
+
+async function telaPartida(id) {
+  const token = guardar.ler('convidado:' + id) || undefined;
+  let v;
+  const carregar = async () => {
+    // cada questão é uma "tela nova": cancela cronômetros e verificações anteriores
+    App.limpezas.splice(0).forEach((f) => f()); v = ++App.versao;
+    const e = await api('/partidas/' + id, { token });
+    if (v !== App.versao) return;
+    if (e.pausada) {
+      tela(el('div', { class: 'cartao entrada' }, bonequinho(e.avatar, 90), el('div', {}, el('h1', {}, '⏸️ Expedição pausada'), el('p', {}, 'Olhe para o professor. Já já a escalada volta!'))));
+      return repetir(async () => { const n = await api('/partidas/' + id, { token }); if (!n.pausada) { carregar(); return false; } }, 2000);
+    }
+    if (e.aguardando) return telaEspera(id, token, e, carregar);
+    if (e.fim || !e.questao) return telaFim(id, token, e);
+    const voltar = link('Voltar ao início', App.eu ? '#/aluno' : '#/', 'claro');
+    const q = e.questao;
+    const placarDuelo = e.modo === 'DUELO' && el('div', { class: 'cartao linha' });
+    const pintarDuelo = (n) => { if (placarDuelo && n.rival) placarDuelo.replaceChildren(bonequinho(n.avatar, 32), el('strong', {}, `Você: ${n.altitude} m`), el('span', {}, '⚔️'), bonequinho(n.rival.avatar, 32), el('strong', {}, `${n.rival.nome}: ${n.rival.altitude} m`), el('span', { class: 'pequeno' }, n.rival.fim ? '(terminou)' : `(${n.rival.respondidas} respondidas)`)); };
+    pintarDuelo(e);
+    let enviado = false, relogio;
+    const cron = el('span', { class: 'selo' });
+    const area = el('div');
+    const parar = () => clearInterval(relogio);
+    const enviar = async (resposta) => {
+      if (enviado) return;
+      enviado = true; parar();
+      area.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
+      try {
+        const { resultado: r } = await api(`/partidas/${id}/responder`, { token, corpo: { passo: e.passo, resposta } });
+        if (v !== App.versao) return;
+        Som.tocar(r.certo ? (r.bonus ? 'combo' : 'acerto') : 'erro');
+        if (r.alvo && d.mapa) d.mapa.alvo(r.alvo);
+        const caixa = el('div', { class: 'cartao ' + (r.certo ? 'certo' : 'errado'), role: 'status' }, el('h2', {}, r.certo ? '✅ Mandou bem!' : '❌ Não foi dessa vez'), textoResultado(r, q).map((t) => el('p', {}, t)), el('p', {}, r.explicacao), botao('Continuar ➜', carregar));
+        area.after(caixa); caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } catch (x) { avisar(x.message); carregar(); }
+    };
+    const d = desafio(q, enviar);
+    area.append(d.no);
+    const usar = async (nome) => { if (enviado) return; await api(`/partidas/${id}/poder`, { token, corpo: { nome, passo: e.passo } }); Som.tocar('combo'); await carregar(); };
+    const pode = { gelo: e.restante != null, tesoura: q.alternativas?.length > 2 && !q.cortadas?.length, corda: !!e.ravina };
+    const poderes = el('div', { class: 'linha' }, q.maisDicas ? botao(`🕵️ Mais uma dica (vale menos)`, () => usar('dica'), 'terra') : null,
+      [['gelo', '🧊 +15s'], ['tesoura', '✂️ Cortar 2'], ['corda', '🪢 Corda de resgate']].filter(([k]) => pode[k] && e.poderes[k] > 0).map(([k, n]) => botao(`${n} (${e.poderes[k]})`, () => usar(k), 'claro')));
+    area.append(el('p', {}), poderes);
+    const modo = el('div', {}, painelModo(e));
+    tela(el('div', { class: 'linha' }, el('span', { class: 'selo' }, `⛰️ ${e.altitude} m`), el('span', { class: 'selo' }, `Desafio ${Math.min(e.indice + 1, e.total)}/${e.total}`), e.equipe && el('span', { class: 'selo' }, 'Cordada ' + e.equipe), e.combo >= 2 && el('span', { class: 'selo combo' }, `🔥 Combo x${e.combo}`), cron),
+      placarDuelo, modo, e.evento && el('div', { class: 'evento' }, e.evento === 'avalanche' ? '🌨️ AVALANCHE! Esta questão vale o dobro!' : '💨 VENTO A FAVOR! Acerte em até 10s e ganhe +100 m'),
+      e.ravina && el('div', { class: 'ravina' }, `🕳️ Você está na Ravina! Resgate: ${e.ravina.acertos}/3 acertos seguidos`),
+      cenario(e), el('div', { class: 'cartao' }, el('p', { class: 'pequeno' }, `${q.tema} • BNCC ${q.bncc}`), q.chefe && el('p', { class: 'selo' }, '👑 Pico Chefe: vale o dobro!'), el('h2', {}, q.enunciado), area), voltar);
+    if (e.restante != null) {
+      const fim = Date.now() + e.restante * 1000;
+      let ultimo;
+      const bater = () => { const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); cron.textContent = `⏱️ ${s}s`; if (s !== ultimo && s > 0 && s <= 5) Som.tocar('tique'); ultimo = s; if (!s) enviar({ pulou: true }); };
+      relogio = setInterval(bater, 500); aoSair(parar); bater();
+    }
+    // Se o professor encerrar a sala, o aluno vê o resultado.
+    if (e.sessao === 'EM_ANDAMENTO') repetir(async () => { const n = await api('/partidas/' + id, { token }); if (!n.pausada) { pintarDuelo(n); modo.replaceChildren(...[painelModo(n)].filter(Boolean)); } if ((n.fim || n.pausada) && !enviado) { parar(); carregar(); return false; } }, 3000);
+  };
+  await carregar();
+}
+
+/* ===== professor ===== */
+const ABAS = { explorar: '🔭 Explorar', biblioteca: '📚 Minha Biblioteca', sessoes: '🚩 Expedições iniciadas', turmas: '👥 Turmas', relatorios: '📊 Relatórios' };
+const TIPOS = { DICAS: 'Que lugar sou eu?', QUIZ: 'Quiz', PIN_MAPA: 'Pino no Mapa', BIOMA_SIM: 'Simulador de Bioma', CRISIS_CARTA: 'Carta de Crise', ROTA: 'Rota' };
+const MODOS = { IETI: '👹 Chefão Iéti (turma unida)', CHAO: '🏃 Quiz no chão', GUERRA: '🚩 Guerra de cordadas', AO_VIVO: 'Ao vivo', DEVER_CASA: 'Dever de casa', EQUIPE: 'Equipe (Cordada)' };
+
+const painel = (aba, ...c) => tela(el('div', { class: 'painel' }, el('div', { class: 'abas' }, Object.entries(ABAS).map(([k, n]) => el('a', { href: '#/prof/' + k, class: k === aba ? 'ativa' : '' }, n))), el('div', {}, c)));
+
+async function iniciar(exp) {
+  const v = App.versao;
+  const turmas = await api('/turmas'); if (v !== App.versao) return;
+  const turma = seletor({ '': 'Sem turma', ...Object.fromEntries(turmas.map((t) => [t.id, t.nome])) });
+  const vezes = el('input', { type: 'number', min: 1, max: 10, value: 1 });
+  const modo = seletor(MODOS, 'AO_VIVO'), prazo = el('input', { type: 'datetime-local' });
+  const bloco = el('div', {}, campo('Prazo de entrega', prazo), campo('Limite de tentativas (alunos com conta)', vezes)); bloco.hidden = true;
+  modo.onchange = () => (bloco.hidden = modo.value !== 'DEVER_CASA');
+  painel('biblioteca', el('h1', {}, 'Iniciar expedição'), el('div', { class: 'cartao' }, el('h2', {}, exp.titulo), campo('Modo de jogo', modo), campo('Turma', turma), bloco,
+    el('p', {}, botao('▶️ Jogar', async () => {
+      const s = await api('/sessoes', { corpo: { expedicaoId: exp.id, modo: modo.value, turmaId: turma.value || null, maxTentativas: Number(vezes.value), expira: prazo.value ? new Date(prazo.value).toISOString() : null } });
+      location.hash = '#/sala/' + s.id;
+    }, 'verde'))));
+}
+
+function cartaoExp(e, minha, recarregar) {
+  return el('div', { class: 'cartao' }, el('strong', {}, e.titulo), el('span', {}, e.oficial ? el('span', { class: 'selo' }, '✔ Oficial') : e.publica ? 'Pública' : 'Privada'),
+    el('span', { class: 'pequeno' }, `${App.meta.niveis[e.nivel]} • ${e.total} desafios${minha ? ' • 📁 ' + e.pasta : ''}`),
+    el('span', { class: 'pequeno' }, e.temas.join(', ')), el('span', { class: 'pequeno' }, `BNCC: ${e.bncc.join(', ')}`), el('span', { class: 'pequeno' }, 'Acerto médio: ' + (e.taxa == null ? 'sem dados' : e.taxa + '%')),
+    el('div', { class: 'linha' }, botao('Iniciar Expedição', () => iniciar(e), 'verde'), botao('Visualizar', () => visualizar(e.id), 'claro'),
+      minha ? [link('Editar', '#/estudio/' + e.id, 'claro'), botao('Apagar', async () => { if (confirm('Apagar esta expedição?')) { await api('/expedicoes/' + e.id, { metodo: 'DELETE' }); recarregar(); } }, 'claro')]
+        : botao('Clonar e editar', async () => { const n = await api(`/expedicoes/${e.id}/clonar`, { metodo: 'POST' }); location.hash = '#/estudio/' + n.id; }, 'claro')));
+}
+
+async function visualizar(id) {
+  const v = App.versao;
+  const e = await api('/expedicoes/' + id); if (v !== App.versao) return;
+  painel('explorar', el('h1', {}, e.titulo), e.questoes.map((q, i) => el('div', { class: 'cartao' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), el('p', {}, `${i + 1}. ${q.enunciado}`), q.params.figura && el('div', { class: 'mini' }, paisagemSvg(q.params.figura)), el('p', { class: 'pequeno' }, `${q.tema} • ${q.bncc} — ${q.explicacao}`))), botao('Voltar', () => telaProf('explorar'), 'claro'));
+}
+
+async function telaProf(aba = 'explorar') {
+  const v = App.versao;
+  const ok = () => v === App.versao;
+  if (aba === 'explorar' || aba === 'biblioteca') {
+    const minha = aba === 'biblioteca';
+    const lista = await api(minha ? '/biblioteca' : '/explorar'); if (!ok()) return;
+    const busca = el('input', { placeholder: 'Buscar por título, tema ou código BNCC' });
+    const nivel = seletor({ '': 'Todas as séries', ...App.meta.niveis }), tipo = seletor({ '': 'Todos os tipos', ...TIPOS });
+    const grade = el('div', { class: 'grade' });
+    const filtrar = () => {
+      const t = busca.value.toLowerCase();
+      const f = lista.filter((e) => (!nivel.value || e.nivel === nivel.value) && (!tipo.value || e.tipos.includes(tipo.value)) && [e.titulo, e.pasta, ...e.temas, ...e.bncc].join(' ').toLowerCase().includes(t)).sort((a, b) => (minha ? a.pasta.localeCompare(b.pasta) : 0));
+      grade.replaceChildren(...(f.length ? f.map((e) => cartaoExp(e, minha, () => telaProf(aba))) : [el('p', {}, minha ? 'Nenhuma expedição ainda. Crie a primeira!' : 'Nada encontrado.')]));
+    };
+    busca.oninput = nivel.onchange = tipo.onchange = filtrar; filtrar();
+    return painel(aba, el('h1', {}, ABAS[aba]), minha && el('p', {}, link('+ Criar Nova Expedição', '#/estudio', 'terra')), el('div', { class: 'cartao linha' }, busca, nivel, tipo), grade);
+  }
+  if (aba === 'turmas') {
+    const turmas = await api('/turmas'); if (!ok()) return;
+    const nome = el('input', { placeholder: 'Ex.: 6º Ano B' });
+    return painel(aba, el('h1', {}, ABAS[aba]), el('div', { class: 'cartao linha' }, nome, botao('Criar turma', async () => { await api('/turmas', { corpo: { nome: nome.value } }); telaProf(aba); }, 'verde')),
+      turmas.map((t) => el('div', { class: 'cartao' }, el('h2', {}, t.nome), el('p', {}, 'Código de convite: ', el('strong', {}, t.codigo)),
+        t.alunos.length ? tabela(['Aluno', 'Altitude na semana', 'Altitude total'], t.alunos.map((a) => [a.nome, a.semana + ' m', a.altitude + ' m'])) : el('p', { class: 'pequeno' }, 'Nenhum aluno ainda.'))));
+  }
+  const sessoes = await api('/sessoes'); if (!ok()) return;
+  if (aba === 'relatorios') {
+    const cab = ['Nome da Expedição', 'Turma', 'Data', 'Modo', 'Participantes', 'Precisão Média (%)'];
+    const linhas = sessoes.map((s) => [s.titulo, s.turma || '—', new Date(s.criada).toLocaleDateString('pt-BR'), MODOS[s.modo], s.jogadores, s.precisao ?? '—']);
+    return painel(aba, el('h1', {}, 'Visão geral das expedições'), el('div', { class: 'cartao' }, exportar('visao-geral', cab, linhas),
+      tabela([...cab, 'Ações'], linhas.map((l, i) => [...l, el('div', { class: 'linha' }, link('Ver Relatório', '#/relatorio/' + sessoes[i].id, 'claro'), botao('Reaplicar', () => iniciar({ id: sessoes[i].expedicaoId, titulo: sessoes[i].titulo }), 'claro'))]))));
+  }
+  painel(aba, el('h1', {}, ABAS[aba]), sessoes.length ? sessoes.map((s) => el('div', { class: 'cartao linha' }, el('div', {}, el('strong', {}, s.titulo), el('div', { class: 'pequeno' }, `${MODOS[s.modo]} • código ${s.pin} • ${s.jogadores} alpinista(s) • ${s.status.replace('_', ' ').toLowerCase()}`)), link(aba === 'relatorios' ? 'Ver relatório' : 'Abrir sala', `#/${aba === 'relatorios' ? 'relatorio' : 'sala'}/${s.id}`, 'claro'))) : el('p', {}, 'Nenhuma expedição iniciada ainda. Vá em Explorar e clique em Jogar.'));
+}
+
+const tabela = (cab, linhas) => el('div', { class: 'tabela' }, el('table', {}, el('thead', {}, el('tr', {}, cab.map((c) => el('th', {}, c)))), el('tbody', {}, linhas.map((l) => el('tr', {}, l.map((c) => el('td', {}, c instanceof Node ? c : String(c))))))));
+const placar = (s) => s.equipes?.length ? tabela(['#', 'Cordada', 'Membros', 'Altitude média'], s.equipes.map((e, i) => [i + 1, 'Cordada ' + e.equipe, e.membros.join(', '), e.altitude + ' m']))
+  : tabela(['#', 'Alpinista', 'Altitude', 'Acertos', 'Erros', 'Quedas'], s.lista.map((p, i) => [i + 1, el('span', { class: 'linha' }, bonequinho(p.avatar, 26), p.nome + (p.fim ? ' 🏁' : '')), p.altitude + ' m', p.acertos, p.erros, p.quedas]));
+
+async function telaSala(id) {
+  const v = App.versao;
+  let anterior = '', lobby = null, festejado = false, primeira = true;
+  aoSair(() => document.body.classList.remove('telao'));
+  const telao = async () => {
+    const ligar = !document.body.classList.contains('telao');
+    document.body.classList.toggle('telao', ligar);
+    try { if (ligar) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* sem tela cheia */ }
+  };
+  const desenhar = async () => {
+    const s = await api('/sessoes/' + id); if (v !== App.versao) return false;
+    const chave = JSON.stringify(s, (k, x) => (k === 'restante' ? undefined : x));
+    if (chave !== anterior) {
+      anterior = chave;
+      const url = `${location.origin}/#/entrar/${s.pin}`;
+      const noChao = s.modo === 'CHAO' && s.status === 'EM_ANDAMENTO';
+      if (s.status === 'AGUARDANDO' || noChao) lobby ||= criarLobby({ buscar: () => api(`/sessoes/${id}/lobby`), aoRemover: async (k) => { if ((await api('/sessoes/' + id)).status !== 'AGUARDANDO') return; await api(`/sessoes/${id}/jogadores/${k}`, { metodo: 'DELETE' }); desenhar(); } });
+      else if (lobby) { lobby.parar(); lobby = null; }
+      const mudar = (corpo) => api(`/sessoes/${id}/ambiente`, { corpo }).then(desenhar).catch((x) => avisar(x.message));
+      const cen = seletor(Object.fromEntries(CENARIOS.map((n, i) => [i, n])), String(s.cenario)), cli = seletor(Object.fromEntries(CLIMAS.map((n, i) => [i, n])), String(s.clima));
+      cen.onchange = () => mudar({ cenario: Number(cen.value) }); cli.onchange = () => mudar({ clima: Number(cli.value) });
+      const ambiente = lobby && el('div', { class: 'linha fora-telao' }, el('div', {}, campo('Cenário', cen)), el('div', {}, campo('Clima', cli)));
+      const sortear = () => {
+        if (!s.lista.length) return avisar('Ninguém na sala ainda.');
+        const p = s.lista[Math.floor(Math.random() * s.lista.length)];
+        const caixa = el('div', { class: 'sorteado', role: 'dialog' }, el('div', {}, '🎲 Quem explica é…'), bonequinho(p.avatar, 150), el('strong', {}, p.nome), el('button', { class: 'btn verde', onclick: () => caixa.remove() }, 'Fechar'));
+        document.body.append(caixa); aoSair(() => caixa.remove()); Som.tocar('vitoria');
+      };
+      const compartilhar = 'https://classroom.google.com/share?' + new URLSearchParams({ url, title: `Montanhas e Ravinas — ${s.titulo} (código ${s.pin})` });
+      const controles = el('div', { class: 'linha' },
+        s.status === 'EM_ANDAMENTO' && !['CHAO', 'DEVER_CASA'].includes(s.modo) && botao(s.pausa ? '▶️ Retomar' : '⏸️ Pausar', async () => { await api(`/sessoes/${id}/pausar`, { metodo: 'POST' }); await desenhar(); }, 'verde'),
+        noChao && botao(!s.chao.revelada ? '👀 Revelar agora' : s.chao.i + 1 < s.chao.total ? '➡️ Próxima pergunta' : '🏁 Finalizar', async () => { await api(`/sessoes/${id}/rodada`, { metodo: 'POST' }); await desenhar(); }, 'verde'),
+        botao('🎲 Sortear aluno', sortear, 'claro'),
+        s.status === 'AGUARDANDO' && botao('▶️ Iniciar escalada', async () => { await api(`/sessoes/${id}/iniciar`, { metodo: 'POST' }); Som.tocar('combo'); await desenhar(); }, 'verde'),
+        s.status !== 'FINALIZADA' && botao('🏆 Encerrar e mostrar pódio', async () => { if (confirm('Encerrar a expedição para todos?')) { await api(`/sessoes/${id}/encerrar`, { metodo: 'POST' }); await desenhar(); } }, 'perigo'),
+        botao('📺 Modo telão', telao, 'terra'), botao('Copiar link', async () => { await navigator.clipboard.writeText(url); avisar('Link copiado!'); }, 'claro'),
+        el('a', { class: 'btn claro fora-telao', href: compartilhar, target: '_blank', rel: 'noopener' }, '🏫 Google Classroom'), el('a', { class: 'btn claro fora-telao', href: '#/relatorio/' + id }, 'Relatório'));
+      let corpo;
+      if (s.status === 'AGUARDANDO') corpo = [el('div', { class: 'cartao entrada' }, el('div', {}, el('p', {}, 'Aponte a câmera para o QR code ou entre em'), el('p', {}, el('strong', {}, url)), el('div', { class: 'codigo' }, s.pin)), qrCode(url)), el('div', { class: 'cartao' }, controles, ambiente, lobby.no)];
+      else if (noChao) corpo = el('div', { class: 'cartao' }, controles, ambiente, el('p', {}, `Código ${s.pin}`), lobby.no, placar(s));
+      else if (s.status === 'FINALIZADA') {
+        const ruins = s.questoes.filter((q) => q.erros).slice(0, 3);
+        corpo = [painelModo(s), el('div', { class: 'cartao' }, controles, s.lista.length ? [el('h2', {}, '🏆 Pódio'), podio(s.lista, s.equipes), listaTitulos(s.titulos)] : el('p', {}, 'Ninguém participou.')),
+          ruins.length ? el('div', { class: 'cartao' }, el('h2', {}, '🪤 Pegadinhas da turma'), ruins.map((q) => el('div', { class: 'cartao errado' }, el('strong', {}, q.enunciado), el('p', {}, `${q.taxaErro}% erraram`), q.gabarito && el('p', {}, '✅ Resposta: ' + q.gabarito), el('p', {}, q.explicacao)))) : null,
+          el('div', { class: 'cartao' }, el('h2', {}, 'Classificação completa'), placar(s))];
+        if (!festejado && !primeira && s.lista.length) { confete(180); Som.tocar('vitoria'); }
+        festejado = true;
+      } else {
+        const todosFim = s.lista.length && s.lista.every((p) => p.fim);
+        corpo = el('div', { class: 'cartao' }, controles, painelModo(s), s.pausa && el('p', { class: 'selo' }, '⏸️ Pausado'), el('p', {}, `Código ${s.pin}`), todosFim && el('p', { class: 'selo' }, '✅ Todos terminaram! Hora do pódio.'), el('h2', {}, '🏆 Ranking de altitude'), placar(s));
+      }
+      primeira = false;
+      tela(el('h1', {}, s.titulo), s.expira && el('p', {}, 'Prazo: ' + new Date(s.expira).toLocaleString('pt-BR')), corpo);
+    }
+    return s.status !== 'FINALIZADA';
+  };
+  if (await desenhar()) repetir(desenhar, 2500);
+}
+
+function baixar(nome, blob) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: nome });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportar(nome, cab, linhas) {
+  const seguro = (c) => { let t = String(c); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+  return el('div', { class: 'linha' },
+    botao('CSV', () => baixar(nome + '.csv', new Blob(['\ufeff' + [cab, ...linhas].map((l) => l.map(seguro).join(';')).join('\r\n')], { type: 'text/csv' })), 'claro'),
+    botao('Excel (.xlsx)', () => baixar(nome + '.xlsx', gerarXlsx([cab, ...linhas])), 'claro'),
+    botao('PDF (imprimir)', () => print(), 'claro'));
+}
+
+async function telaRelatorio(id) {
+  const v = App.versao;
+  const s = await api('/sessoes/' + id); if (v !== App.versao) return;
+  const revisar = async (qid) => { const e = await api(`/sessoes/${id}/revisao`, { corpo: { qid } }); location.hash = '#/estudio/' + e.id; };
+  const t = (x, suf = '') => (x == null ? '—' : x + suf);
+  const cabB = ['Nome do Aluno', 'E-mail', 'Status', 'Altitude (m)', 'Acertos / Total', 'Quedas em Ravinas', 'Nota Sugerida (0 a 10)', 'Tempo Médio por Questão'];
+  const linB = s.boletim.map((a) => [a.nome, a.email || '—', a.status, a.altitude, `${a.acertos} de ${a.total}`, a.quedas, t(a.nota), t(a.tempoMedio, 's')]);
+  const cabM = ['Nº / Jogo', 'Habilidade BNCC', 'Tema', '% de Acerto', 'Índice de Queda na Ravina'];
+  const linM = s.matriz.map((q) => [`${q.n} — ${TIPOS[q.tipo]}: ${q.enunciado}`, q.bncc, q.tema, t(q.acerto, '%'), t(q.queda, '%')]);
+  painel('relatorios', el('h1', {}, 'Relatório — ' + s.titulo), el('div', { class: 'cartao' }, el('h2', {}, 'Precisão geral: ' + (s.precisao == null ? 'sem respostas' : s.precisao + '%')), botao('✨ Criar Revisão Automática', () => revisar(), 'terra')),
+    el('div', { class: 'cartao' }, el('h2', {}, 'Boletim da turma'), exportar('boletim-' + s.pin, cabB, linB), tabela(cabB, linB)),
+    el('div', { class: 'cartao' }, el('h2', {}, '🔥 Mapa de Ravinas (BNCC)'), exportar('mapa-de-ravinas-' + s.pin, cabM, linM),
+      tabela([...cabM, 'Ação'], linM.map((l, i) => [...l, s.matriz[i].erraram.length ? el('div', {}, botao('Gerar Atividade de Reforço', () => revisar(s.matriz[i].qid), 'claro'), el('div', { class: 'pequeno' }, 'Erraram: ' + s.matriz[i].erraram.join(', '))) : '—']))));
+}
+
+// ---------- estúdio ----------
+function editorQuestao(q, remover) {
+  const entrada = (v, extra) => el('input', { value: v ?? '', ...extra });
+  const enun = el('textarea', { value: q.enunciado || '', rows: 2 }), tema = entrada(q.tema), bncc = entrada(q.bncc), expl = entrada(q.explicacao);
+  const tempo = entrada(q.tempo ?? 30, { type: 'number', min: 0, max: 600 }), alt = entrada(q.altitude ?? 200, { type: 'number', min: 50, max: 1000 });
+  let params, ler;
+  if (q.tipo === 'QUIZ') {
+    const p = q.params || { alternativas: ['', '', '', ''], correta: 0 };
+    const nome = 'c' + Math.random();
+    const ops = [0, 1, 2, 3, 4, 5].slice(0, Math.max(4, p.alternativas.length)).map((i) => ({ r: el('input', { type: 'radio', name: nome, checked: i === p.correta }), t: entrada(p.alternativas[i], { placeholder: 'Alternativa ' + (i + 1) }) }));
+    const figura = seletor(FIGURAS, p.figura || ''), amostra = el('div', { class: 'mini' });
+    const mostrar = () => amostra.replaceChildren(...[paisagemSvg(figura.value)].filter(Boolean));
+    figura.onchange = mostrar; mostrar();
+    params = el('div', {}, campo('Ilustração (opcional)', figura), amostra, el('p', { class: 'pequeno' }, 'Marque a bolinha da alternativa correta.'), ops.map((o) => el('div', { class: 'linha' }, o.r, el('div', { style: 'flex:1' }, o.t))));
+    ler = () => { const cheias = ops.filter((o) => o.t.value.trim()); const c = cheias.findIndex((o) => o.r.checked); if (c < 0) throw new Error('Marque uma alternativa correta preenchida.'); return { alternativas: cheias.map((o) => o.t.value), correta: c, figura: figura.value }; };
+  } else if (q.tipo === 'PIN_MAPA') {
+    const p = q.params || {};
+    const lat = entrada(p.lat, { type: 'number', step: 'any' }), lng = entrada(p.lng, { type: 'number', step: 'any' }), raio = entrada(p.raioKm ?? 500, { type: 'number' }), dica = entrada(p.dica);
+    const mapa = criarMapa((a, b) => { lat.value = a; lng.value = b; }, p.lat != null ? p : null);
+    params = el('div', {}, el('p', { class: 'pequeno' }, 'Clique no mapa para marcar o alvo.'), mapa.no, campo('Latitude', lat), campo('Longitude', lng), campo('Raio aceito (km)', raio), campo('Pista (opcional)', dica));
+    ler = () => ({ lat: lat.value, lng: lng.value, raioKm: raio.value, dica: dica.value });
+  } else if (q.tipo === 'BIOMA_SIM') {
+    const linhas = Object.entries(CONTROLES).map(([k, [nome]]) => { const a = q.params?.alvo?.[k]; const usa = el('input', { type: 'checkbox', checked: !!a }), min = entrada(a?.[0], { type: 'number', placeholder: 'mín.' }), max = entrada(a?.[1], { type: 'number', placeholder: 'máx.' }); return { k, usa, min, max, no: el('div', {}, el('label', { class: 'linha' }, usa, nome), el('div', { class: 'linha' }, min, max)) }; });
+    params = el('div', {}, linhas.map((l) => l.no));
+    ler = () => ({ alvo: Object.fromEntries(linhas.filter((l) => l.usa.checked).map((l) => { if (l.min.value === '' || l.max.value === '') throw new Error('Preencha mínimo e máximo do bioma.'); return [l.k, [l.min.value, l.max.value]]; })) });
+  }
+  const pronto = ['CRISIS_CARTA', 'ROTA', 'DICAS'].includes(q.tipo);
+  let modelo;
+  if (pronto) {
+    const ops = App.meta.modelos.filter((m) => m.tipo === q.tipo);
+    modelo = seletor(Object.fromEntries(ops.map((m) => [m.id, m.enunciado + (m.resposta ? ' — ' + m.resposta : '')])), ops.find((m) => m.enunciado === q.enunciado)?.id);
+  }
+  const no = el('div', { class: 'cartao' }, el('div', { class: 'linha' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), botao('Remover', () => remover(), 'claro')),
+    pronto ? campo('Desafio do banco oficial', modelo) : [campo('Pergunta', enun), params, campo('Tema', tema), campo('Código BNCC', bncc), campo('Explicação pedagógica', expl)],
+    el('div', { class: 'linha' }, el('div', {}, campo('Tempo (s, 0 = livre)', tempo)), el('div', {}, campo('Altitude (m)', alt))));
+  return { no, ler: () => pronto ? { tipo: q.tipo, modeloId: modelo.value, tempo: tempo.value, altitude: alt.value } : { tipo: q.tipo, enunciado: enun.value, tema: tema.value, bncc: bncc.value, explicacao: expl.value, tempo: tempo.value, altitude: alt.value, params: ler() } };
+}
+
+function lerPerguntas(texto) {
+  const blocos = texto.replace(/\r/g, '').split(/\n\s*\n/).map((b) => b.split('\n').map((l) => l.trim()).filter(Boolean)).filter((b) => b.length);
+  if (!blocos.length) throw new Error('Cole pelo menos uma pergunta.');
+  return blocos.map(([enunciado, ...linhas], n) => {
+    const alts = linhas.filter((l) => !l.startsWith('=')), certas = alts.filter((l) => l.startsWith('*'));
+    if (alts.length < 2 || alts.length > 6 || certas.length !== 1) throw new Error(`Pergunta ${n + 1}: use de 2 a 6 alternativas e marque exatamente uma com *.`);
+    return { tipo: 'QUIZ', enunciado, tema: 'Minha turma', explicacao: (linhas.find((l) => l.startsWith('=')) || '').slice(1).trim(), params: { alternativas: alts.map((l) => l.replace(/^\*\s*/, '')), correta: alts.indexOf(certas[0]) } };
+  });
+}
+
+async function telaEstudio(id) {
+  const v = App.versao;
+  const e = id ? await api('/expedicoes/' + id) : { titulo: '', nivel: 'f2', pasta: '', publica: false, questoes: [] };
+  if (v !== App.versao) return;
+  const titulo = el('input', { value: e.titulo }), nivel = seletor(App.meta.niveis, e.nivel), pasta = el('input', { value: e.pasta, placeholder: 'Ex.: 6º Ano - 1º Bimestre' }), publica = el('input', { type: 'checkbox', checked: e.publica });
+  const lista = el('div'), editores = [];
+  const add = (q) => { const ed = editorQuestao(q, () => { editores.splice(editores.indexOf(ed), 1); ed.no.remove(); }); editores.push(ed); lista.append(ed.no); };
+  e.questoes.forEach(add);
+  let salvo = id;
+  const salvar = async () => {
+    const corpo = { titulo: titulo.value, nivel: nivel.value, pasta: pasta.value, publica: publica.checked, questoes: editores.map((x) => x.ler()) };
+    const r = await api(salvo ? '/expedicoes/' + salvo : '/expedicoes', { metodo: salvo ? 'PUT' : 'POST', corpo });
+    salvo = r.id; return r;
+  };
+  const colado = el('textarea', { rows: 7, placeholder: 'Qual é a capital do Brasil?\n*Brasília\nSalvador\nManaus\n= Brasília é a capital desde 1960.\n\n(linha em branco separa as perguntas; * marca a certa)' });
+  const importar = () => {
+    const novas = lerPerguntas(colado.value);
+    if (editores.length + novas.length > 50) throw new Error('A expedição aceita até 50 desafios.');
+    novas.forEach(add); colado.value = ''; avisar(`${novas.length} pergunta(s) importada(s). Agora salve!`);
+  };
+  painel('biblioteca', el('h1', {}, 'Estúdio de criação'), el('div', { class: 'cartao' }, campo('Título', titulo), campo('Série', nivel), campo('Pasta', pasta), el('label', { class: 'linha' }, publica, 'Compartilhar na biblioteca comunitária')),
+    lista, el('div', { class: 'cartao' }, el('strong', {}, 'Adicionar desafio'), el('div', { class: 'linha' }, Object.entries(TIPOS).map(([k, n]) => botao('+ ' + n, () => add({ tipo: k }), 'claro')))),
+    el('details', { class: 'cartao' }, el('summary', {}, '📋 Importar várias perguntas colando um texto'), colado, el('p', {}, botao('Importar', importar, 'claro'))),
+    el('div', { class: 'linha' }, botao('Salvar', async () => { await salvar(); avisar('Expedição salva!'); }, 'verde'), botao('Salvar e jogar', async () => iniciar(await salvar()), 'terra')));
+}
+
+/* ===== app ===== */
+function entrarComCodigo(pin = '') {
+  const cod = el('input', { value: pin, inputMode: 'numeric', maxLength: 7, placeholder: 'Código de 6 dígitos', 'aria-label': 'Código da sala' });
+  const nome = el('input', { maxLength: 30, placeholder: 'Seu nome de alpinista', 'aria-label': 'Seu nome' });
+  return el('form', { class: 'cartao', onsubmit: async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api('/entrar', { corpo: { pin: cod.value, nome: nome.value } });
+      Som.tocar('entrou');
+      if (r.token) guardar.por('convidado:' + r.id, r.token);
+      location.hash = '#/jogar/' + r.id;
+    } catch (e) { avisar(e.message); }
+  } }, el('h2', {}, '🎟️ Entrar com PIN da Sala'), el('div', { class: 'linha' }, cod, !App.eu && nome, el('button', { class: 'btn verde' }, 'Entrar na sala')));
+}
+
+function telaInicial() {
+  tela(el('h1', {}, 'Geografia é uma expedição.'), el('p', {}, 'Acerte para escalar montanhas. Errou duas seguidas? Ravina! Do 1º ano ao Ensino Médio.'),
+    entrarComCodigo(), el('p', {}, link(App.eu ? 'Ir para o meu painel' : 'Entrar / Criar Conta', App.eu ? painelDe(App.eu) : '#/login', 'terra')),
+    el('div', { class: 'grade' }, [['🧗', 'A Escalada', 'Suba 200 m a cada acerto.'], ['🕵️', 'Detetive de Coordenadas', 'Crave o pino no mapa.'], ['🧪', 'Engenheiro de Biomas', 'Monte ecossistemas.'], ['🌍', 'Crisis: Gestor Global', 'Decida e equilibre o território.'], ['🌉', 'Ponte sobre a Ravina', 'Duelo contra o rival.'], ['🚢', 'Rota das Mercadorias', 'Logística com orçamento e prazo.'], ['👁️', 'Olhar de Geógrafo', 'Reconheça paisagens.'], ['⚔️', 'Duelo 1v1', 'Desafie um colega.'], ['🧗', 'Trilha Vertical', 'Suba fase por fase.']].map(([i, n, d]) => el('div', { class: 'cartao' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)))));
+}
+
+function telaLogin(cadastro = false) {
+  const nome = el('input', { autocomplete: 'name' }), email = el('input', { type: 'email', autocomplete: 'email', required: true }), senha = el('input', { type: 'password', required: true, autocomplete: cadastro ? 'new-password' : 'current-password' });
+  const papel = seletor({ ALUNO: 'Sou Estudante', PROFESSOR: 'Sou Professor' }), nivel = seletor(App.meta.niveis, 'f2');
+  tela(App.meta.google && el('p', { style: 'text-align:center' }, link('Continuar com o Google', '/auth/google', '')), el('form', { class: 'cartao', style: 'max-width:440px;margin:auto', onsubmit: async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api(cadastro ? '/cadastro' : '/login', { corpo: { nome: nome.value, email: email.value, senha: senha.value, papel: papel.value, nivel: nivel.value } });
+      guardar.por('token', r.token); App.eu = r.usuario; location.hash = r.usuario.papel === 'PROFESSOR' ? '#/prof' : '#/aluno';
+    } catch (e) { avisar(e.message); }
+  } }, el('h1', {}, cadastro ? 'Criar conta' : 'Entrar'), cadastro && [campo('Nome', nome), campo('Eu…', papel), campo('Série', nivel)], campo('E-mail', email), campo(cadastro ? 'Senha (mínimo 8 caracteres)' : 'Senha', senha),
+    el('p', {}, el('button', { class: 'btn verde' }, cadastro ? 'Cadastrar' : 'Entrar')), el('a', { href: cadastro ? '#/login' : '#/cadastro' }, cadastro ? 'Já tenho conta' : 'Criar uma conta')));
+}
+
+async function telaAluno() {
+  const v = App.versao;
+  const [eu, loja, ligaS, turmas] = await Promise.all([api('/eu'), api('/loja'), api('/liga'), api('/turmas')]);
+  if (v !== App.versao) return;
+  App.eu = eu;
+  const nivel = seletor(App.meta.niveis, guardar.ler('nivel') || eu.nivel);
+  nivel.onchange = () => guardar.por('nivel', nivel.value);
+  const turma = el('input', { placeholder: 'Código da turma', 'aria-label': 'Código da turma' });
+  const equip = loja.filter((i) => eu.itens.includes(i.id)).map((i) => i.icone).join(' ');
+  tela(el('div', { class: 'linha' }, bonequinho(eu.avatar, 70, eu.itens), el('h1', {}, `${eu.nome} ${equip}`), link('👕 Meu alpinista', '#/avatar', 'terra'), link('📒 Coleção', '#/colecao', 'claro')), el('div', { class: 'fichas' }, el('span', {}, `⛰️ ${eu.altitude} m`), el('span', {}, `💎 ${eu.quartzo} quartzos`), el('span', {}, `🏅 Liga ${eu.liga}`)),
+    entrarComCodigo(),
+    el('div', { class: 'grade' }, el('div', { class: 'cartao' }, el('strong', {}, '🧗 Trilha Vertical'), el('span', { class: 'pequeno' }, 'Escale a montanha fase por fase.'), link('Abrir trilha', '#/trilha', 'terra')),
+      el('div', { class: 'cartao' }, el('strong', {}, '⚔️ Duelo 1v1'), el('span', { class: 'pequeno' }, 'Crie a arena e chame um colega.'), botao('Criar duelo', async () => { const r = await api('/duelos', { corpo: { nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'perigo'))),
+    el('div', { class: 'cartao linha' }, el('strong', {}, `🔁 Modo treino: ${eu.erradas} erro(s) guardado(s)`), botao('Treinar meus erros', async () => { const r = await api('/treino', { metodo: 'POST' }); location.hash = '#/jogar/' + r.id; }, 'verde')),
+    el('h2', {}, '⚡ Poderes extras'), el('p', { class: 'pequeno' }, 'Toda partida já vem com 1 de cada. Aqui vc guarda reservas.'),
+    el('div', { class: 'grade' }, [['gelo', '🧊 Congelar tempo (+15s)'], ['tesoura', '✂️ Cortar 2 alternativas'], ['corda', '🪢 Corda de resgate']].map(([k, n]) => el('div', { class: 'cartao' }, el('strong', {}, n), el('span', {}, `Reserva: ${eu.estoque[k] || 0}`), botao('Comprar — 💎 25', async () => { await api('/loja/poder', { corpo: { nome: k } }); telaAluno(); }, 'terra')))),
+    el('h2', {}, 'Mini-jogos'), campo('Série', nivel),
+    el('div', { class: 'grade jogos' }, Object.entries(App.meta.jogos).map(([k, j]) => el('div', { class: 'cartao' }, el('strong', {}, j.nome), botao('Jogar', async () => { const r = await api('/partidas', { corpo: { jogo: k, nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'verde')))),
+    el('h2', {}, '🛒 Loja de Equipamentos'), el('div', { class: 'grade' }, loja.map((i) => el('div', { class: 'cartao' }, el('strong', {}, `${i.icone} ${i.nome}`), eu.itens.includes(i.id) ? el('span', { class: 'selo' }, 'Equipado') : botao(`Comprar — 💎 ${i.preco}`, async () => { await api('/loja/comprar', { corpo: { item: i.id } }); telaAluno(); }, 'terra')))),
+    el('h2', {}, '🏅 Medalhas'), eu.medalhas.length ? cartoesMedalhas(eu.medalhas) : el('p', {}, 'Termine uma expedição para ganhar a primeira medalha.'),
+    el('h2', {}, '🛂 Passaporte Geográfico'), eu.carimbos.length ? el('div', { class: 'grade' }, eu.carimbos.map((c) => el('div', { class: 'cartao certo' }, el('strong', {}, '📮 ' + c.tema), el('span', { class: 'pequeno' }, c.curiosidade)))) : el('p', {}, 'Acerte tudo de um tema numa partida para ganhar o carimbo.'),
+    el('h2', {}, `🏆 Liga ${ligaS.liga} (semana)`), el('div', { class: 'cartao' }, tabela(['#', 'Alpinista', 'Altitude'], ligaS.ranking.map((r, i) => [i + 1, r.nome + (r.eu ? ' (você)' : ''), r.altitude + ' m']))),
+    el('h2', {}, '👥 Minhas turmas'), el('div', { class: 'cartao' }, el('p', {}, turmas.map((t) => t.nome).join(', ') || 'Nenhuma ainda.'), el('div', { class: 'linha' }, turma, botao('Entrar na turma', async () => { await api('/turmas/entrar', { corpo: { codigo: turma.value } }); telaAluno(); }, 'claro'))));
+}
+
+async function telaAvatar() {
+  const v = App.versao;
+  const eu = await api('/eu'); if (v !== App.versao) return;
+  const editor = editorAvatar(eu.avatar, null, eu.itens);
+  tela(el('h1', {}, 'Meu alpinista'), el('div', { class: 'cartao' }, editor.no), el('div', { class: 'linha' },
+    botao('Salvar visual', async () => { App.eu = await api('/avatar', { corpo: { avatar: editor.ler() } }); location.hash = '#/aluno'; }, 'verde'), link('Voltar', '#/aluno', 'claro')),
+    el('p', { class: 'pequeno' }, 'Botas, picareta, bússola e drone comprados na loja aparecem no boneco.'));
+}
+
+async function telaTrilha() {
+  const v = App.versao;
+  const eu = await api('/eu'); if (v !== App.versao) return;
+  App.eu = eu;
+  const nivel = seletor(App.meta.niveis, guardar.ler('nivel') || eu.nivel);
+  const mapa = el('div', { class: 'trilha' });
+  const pintar = () => {
+    const feito = eu.trilha[nivel.value] || 0;
+    mapa.replaceChildren(...App.meta.fases.map((f, i) => el('div', { class: 'fase ' + (i < feito ? 'feita' : i === feito ? 'atual' : 'trancada') },
+      el('span', { class: 'icone' }, i > feito ? '🔒' : f.icone), el('div', {}, el('strong', {}, `${i + 1}. ${f.nome}`), el('div', { class: 'pequeno' }, i < feito ? '✅ Conquistada' : i === feito ? 'Você está aqui' : 'Trancada')),
+      i === feito && bonequinho(eu.avatar, 40, eu.itens),
+      i <= feito && botao(i < feito ? 'Refazer' : 'Escalar', async () => { const r = await api('/trilha', { corpo: { nivel: nivel.value, fase: i } }); location.hash = '#/jogar/' + r.id; }, i < feito ? 'claro' : 'verde'))));
+    if (feito >= App.meta.fases.length) mapa.append(el('div', { class: 'cartao certo' }, el('strong', {}, '👑 Cume conquistado!')));
+  };
+  nivel.onchange = () => { guardar.por('nivel', nivel.value); pintar(); };
+  pintar();
+  tela(el('h1', {}, '🧗 Trilha Vertical'), el('p', {}, 'Comece na base e suba. Acerte 60% de uma fase para liberar a próxima.'), campo('Série', nivel), mapa, link('Voltar', '#/aluno', 'claro'));
+  mapa.querySelector('.atual')?.scrollIntoView({ block: 'center' });
+}
+
+async function telaColecao() {
+  const v = App.versao;
+  const eu = await api('/eu'); if (v !== App.versao) return;
+  const chaves = Object.keys(FIGURAS).filter(Boolean);
+  tela(el('h1', {}, '📒 Minha coleção'), el('div', { class: 'cartao' }, el('h2', {}, 'Mapa-múndi de conquistas'), el('p', { class: 'pequeno' }, 'Cada acerto pinta um pedacinho do mundo.'), mapaMundi(eu.pintados)),
+    el('h2', {}, `Figurinhas de paisagens: ${eu.album.length}/${chaves.length}`), el('div', { class: 'grade' }, chaves.map((k) => eu.album.includes(k) ? el('div', { class: 'cartao certo' }, paisagemSvg(k), el('strong', {}, FIGURAS[k])) : el('div', { class: 'cartao figurinha falta' }, '❔', el('span', { class: 'pequeno' }, 'Acerte a pergunta desta paisagem')))), link('Voltar', '#/aluno', 'claro'));
+}
+
+const SERIES = ['1º EF', '2º EF', '3º EF', '4º EF', '5º EF', '6º EF', '7º EF', '8º EF', '9º EF', '1º EM', '2º EM', '3º EM'];
+const painelDe = (u) => (!u.papel ? '#/onboarding' : u.papel === 'PROFESSOR' ? '#/prof' : '#/aluno');
+
+function telaOnboarding() {
+  const papel = seletor({ ALUNO: 'Sou Estudante', PROFESSOR: 'Sou Professor' });
+  const escola = el('input', { maxLength: 100 }), nivel = seletor(App.meta.niveis, 'f2');
+  const series = SERIES.map((s) => ({ s, c: el('input', { type: 'checkbox' }) }));
+  const editor = editorAvatar(avatarAleatorio());
+  const prof = el('div', {}, campo('Escola (opcional)', escola), el('p', {}, 'Séries em que leciona:'), el('div', { class: 'linha' }, series.map((x) => el('label', { class: 'linha' }, x.c, x.s))));
+  const aluno = el('div', {}, campo('Série', nivel), el('h2', {}, 'Seu Avatar Alpinista'), editor.no);
+  const alternar = () => { prof.hidden = papel.value !== 'PROFESSOR'; aluno.hidden = !prof.hidden; };
+  papel.onchange = alternar; alternar();
+  tela(el('div', { class: 'cartao' }, el('h1', {}, 'Primeira expedição'), campo('Eu…', papel), prof, aluno, el('p', {}, botao('Começar', async () => {
+    App.eu = await api('/onboarding', { corpo: { papel: papel.value, escola: escola.value, series: series.filter((x) => x.c.checked).map((x) => x.s), nivel: nivel.value, avatar: editor.ler() } });
+    location.hash = painelDe(App.eu);
+  }, 'verde'))));
+}
+
+function menu() {
+  const m = document.getElementById('menu');
+  const som = el('button', { 'aria-label': 'Ligar ou desligar o som', onclick: () => { Som.mudo = !Som.mudo; guardar.por('mudo', Som.mudo ? '1' : null); menu(); Som.tocar('acerto'); } }, Som.mudo ? '🔇' : '🔊');
+  m.replaceChildren(som, ...(App.eu ? [el('a', { href: painelDe(App.eu) }, 'Meu painel'), el('button', { onclick: () => { guardar.por('token', null); App.eu = null; location.hash = '#/'; navegar(); } }, 'Sair')] : [el('a', { href: '#/login' }, 'Entrar / Cadastrar')]));
+}
+
+async function navegar() {
+  App.limpezas.splice(0).forEach((f) => f()); App.versao++;
+  const [rota = '', arg] = location.hash.replace(/^#\//, '').split('/');
+  document.querySelectorAll('.confete,.sorteado').forEach((x) => x.remove());
+  menu();
+  const prof = ['prof', 'sala', 'relatorio', 'estudio'].includes(rota);
+  if ((prof && App.eu?.papel !== 'PROFESSOR') || (['aluno', 'avatar', 'trilha', 'colecao'].includes(rota) && App.eu?.papel !== 'ALUNO')) { location.hash = '#/login'; return; }
+  try {
+    if (rota === 'oauth') { const r = await api('/oauth/sessao', { metodo: 'POST' }); guardar.por('token', r.token); App.eu = r.usuario; location.hash = painelDe(r.usuario); }
+    else if (App.eu && !App.eu.papel) telaOnboarding();
+    else if (rota === 'login') telaLogin(); else if (rota === 'cadastro') telaLogin(true);
+    else if (rota === 'entrar') tela(entrarComCodigo(arg));
+    else if (rota === 'jogar') await telaPartida(arg);
+    else if (rota === 'aluno') await telaAluno();
+    else if (rota === 'avatar') await telaAvatar();
+    else if (rota === 'trilha') await telaTrilha();
+    else if (rota === 'colecao') await telaColecao();
+    else if (rota === 'prof') await telaProf(arg);
+    else if (rota === 'sala') await telaSala(arg);
+    else if (rota === 'relatorio') await telaRelatorio(arg);
+    else if (rota === 'estudio') await telaEstudio(arg);
+    else telaInicial();
+  } catch (e) { tela(el('div', { class: 'cartao errado' }, el('p', {}, e.message), link('Voltar ao início', '#/'))); }
+}
+
+(async () => {
+  try {
+    App.meta = await api('/meta');
+    if (guardar.ler('token')) App.eu = await api('/eu').catch(() => { guardar.por('token', null); return null; });
+  } catch (e) { return tela(el('p', {}, e.message)); }
+  addEventListener('hashchange', navegar); navegar();
+})();
+
 </script>
 </body>
 </html>
