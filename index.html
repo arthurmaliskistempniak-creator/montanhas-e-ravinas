@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montanhas e Ravinas — Geografia em expedição</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--azul:#1E3A8A;--verde:#10B981;--terra:#D97706;--papel:#F8FAFC;--curva:#E2E8F0;--tinta:#0f172a;--cinza:#475569}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;color:var(--tinta);background:var(--papel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' fill='none' stroke='%23E2E8F0' stroke-width='1.5'%3E%3Cpath d='M60 90c40-60 120-30 110 30s-90 90-120 40S40 120 60 90zM40 80c60-100 190-50 165 55S70 270 28 190 10 130 40 80zM250 260c50-40 120 0 90 55s-100 55-110 10 0-50 20-65zM225 240c80-70 200 0 150 95s-170 90-180 15 0-85 30-110zM-20 330c60-30 110 20 90 90M300-10c-30 70 40 130 120 90'/%3E%3C/svg%3E")}
+header{background:var(--azul);color:#fff;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px}
+.logo{color:#fff;font-weight:800;font-size:1.15rem;text-decoration:none}
+nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+nav a,nav button{color:#fff;background:#ffffff1f;border:0;border-radius:8px;padding:6px 12px;text-decoration:none;font:inherit;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:.2em 0 .5em;color:var(--azul)}
+h2{color:var(--azul);margin:1.2em 0 .5em;font-size:1.25rem}
+.cartao{background:#fff;border:1px solid var(--curva);border-radius:16px;padding:18px;box-shadow:0 2px 8px #0f172a0d;margin-bottom:14px}
+.grade{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.grade .cartao{margin:0;display:flex;flex-direction:column;gap:8px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--azul);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:600 1rem system-ui;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.verde{background:#047857}.btn.terra{background:#b45309}.btn.claro{background:#eef2ff;color:var(--azul)}.btn.perigo{background:#b91c1c}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--terra);outline-offset:2px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid #cbd5e1;border-radius:10px;width:100%;background:#fff;color:var(--tinta)}
+input[type=checkbox],input[type=radio]{width:auto}input[type=range]{padding:0;accent-color:var(--verde)}
+label{display:block;font-weight:600;margin:10px 0 4px}label.linha{font-weight:400}
+.pequeno{color:var(--cinza);font-size:.9rem}
+.avatar{display:inline-block;font-size:1.8rem;padding:6px 12px;border-radius:99px}
+.selo{background:#fef3c7;color:#92400e;border-radius:99px;padding:2px 10px;font-size:.8rem;font-weight:600;display:inline-block}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.abas a{padding:8px 14px;border-radius:10px;background:#fff;border:1px solid var(--curva);text-decoration:none;color:var(--azul);font-weight:600}.abas a.ativa{background:var(--azul);color:#fff}
+@media(min-width:860px){.painel{display:grid;grid-template-columns:200px 1fr;gap:22px}.painel .abas{flex-direction:column;flex-wrap:nowrap}}
+.alternativas{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.alternativas button{background:#fff;border:2px solid var(--curva);border-radius:12px;padding:18px;font:600 1.05rem system-ui;cursor:pointer;color:var(--tinta)}
+.alternativas button:hover,.alternativas button.sel{border-color:var(--verde);background:#ecfdf5}
+.mapa{height:min(55vh,420px);border-radius:12px;background:#cbd5e1;z-index:0}
+.montanha{position:relative;height:90px;background:linear-gradient(#dbeafe,#fff);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.montanha svg{position:absolute;inset:0;width:100%;height:100%}
+.alpinista{position:absolute;font-size:1.7rem;transition:left .8s,bottom .8s;transform:translateX(-50%)}
+.ravina{background:#431407;color:#ffedd5;border-radius:12px;padding:14px;margin-bottom:12px;animation:cair .5s}
+@keyframes cair{from{transform:translateY(-30px);opacity:0}}
+.barra{height:14px;background:var(--curva);border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde);transition:width .6s}
+.ponte{display:flex;gap:4px;margin:4px 0 10px}.ponte i{flex:1;height:18px;border:1px dashed #94a3b8;border-radius:4px}.ponte i.on{background:#92400e;border:0}
+.certo{border-left:8px solid var(--verde)}.errado{border-left:8px solid var(--terra)}
+.codigo{font:800 clamp(2.4rem,10vw,5rem) ui-monospace,monospace;letter-spacing:.1em;color:var(--terra);text-align:center}
+.fichas{display:flex;gap:8px;flex-wrap:wrap}.fichas span{background:#eef2ff;border-radius:99px;padding:6px 14px;font-weight:600}
+.tabela{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--curva)}
+#aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:10px;display:none;max-width:90vw;z-index:2000}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,.abas,.btn,#aviso{display:none!important}}
+</style>
+</head>
+<body>
+<header><a href="#/" class="logo">🏔️ Montanhas e Ravinas</a><nav id="menu"></nav></header>
+<main id="app"></main>
+<noscript><p style="padding:2em">Ative o JavaScript para jogar Montanhas e Ravinas.</p></noscript>
+<div id="aviso" role="status"></div>
+<script src="shim.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ===== base ===== */
+// Utilidades. Todo texto entra na página como texto (nunca como HTML).
+const guardar = {
+  ler(k) { try { return localStorage.getItem(k); } catch { return this[k] || null; } },
+  por(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { this[k] = v; } },
+};
+const App = { meta: null, eu: null, versao: 0, limpezas: [] };
+
+function el(tag, props, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className = v;
+    else if (k in n && k !== 'list') n[k] = v;
+    else n.setAttribute(k, v);
+  }
+  n.append(...filhos.flat(Infinity).filter((f) => f != null && f !== false));
+  return n;
+}
+const botao = (txt, onclick, classe = '') => el('button', { type: 'button', class: 'btn ' + classe, onclick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await onclick(e); } catch (x) { avisar(x.message); } finally { b.disabled = false; } } }, txt);
+const link = (txt, href, classe = '') => el('a', { class: 'btn ' + classe, href }, txt);
+const campo = (rotulo, entrada) => el('label', {}, rotulo, entrada);
+const seletor = (opcoes, valor) => { const s = el('select', {}, Object.entries(opcoes).map(([v, t]) => el('option', { value: v }, t))); if (valor) s.value = valor; return s; };
+
+function avisar(msg) {
+  const a = document.getElementById('aviso');
+  a.textContent = msg; a.style.display = 'block';
+  clearTimeout(a.t); a.t = setTimeout(() => (a.style.display = 'none'), 4500);
+}
+
+async function api(caminho, { metodo, corpo, token } = {}) {
+  const tk = token || guardar.ler('token');
+  const r = await fetch('/api' + caminho, {
+    method: metodo || (corpo ? 'POST' : 'GET'),
+    headers: { 'Content-Type': 'application/json', ...(tk ? { Authorization: 'Bearer ' + tk } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.erro || 'Servidor indisponível. Tente de novo.'), { status: r.status });
+  return d;
+}
+
+function tela(...conteudo) { document.getElementById('app').replaceChildren(...conteudo.flat(Infinity).filter(Boolean)); }
+function aoSair(fn) { App.limpezas.push(fn); }
+// Repete uma função enquanto o usuário continuar na mesma tela.
+function repetir(fn, ms) {
+  const v = App.versao;
+  const passo = async () => {
+    if (v !== App.versao) return;
+    let seguir = true;
+    try { seguir = await fn(); } catch (e) { avisar(e.message); }
+    if (seguir !== false && v === App.versao) setTimeout(passo, ms);
+  };
+  setTimeout(passo, ms);
+}
+
+// Mapa de satélite sem nomes (pra não entregar a resposta).
+function criarMapa(aoClicar, inicial) {
+  const div = el('div', { class: 'mapa' });
+  if (!window.L) {
+    const lat = el('input', { type: 'number', step: 'any', placeholder: 'Latitude' }), lng = el('input', { type: 'number', step: 'any', placeholder: 'Longitude' });
+    const mudou = () => lat.value !== '' && lng.value !== '' && aoClicar(Number(lat.value), Number(lng.value));
+    lat.oninput = lng.oninput = mudou;
+    if (inicial) { lat.value = inicial.lat; lng.value = inicial.lng; }
+    return { no: el('div', {}, el('p', {}, 'O mapa não carregou. Digite as coordenadas:'), el('div', { class: 'linha' }, lat, lng)), alvo() {} };
+  }
+  let mapa, pino;
+  const v = App.versao;
+  setTimeout(() => {
+    if (v !== App.versao || !div.isConnected) return;
+    mapa = L.map(div, { worldCopyJump: true }).setView(inicial ? [inicial.lat, inicial.lng] : [-10, -45], inicial ? 4 : 2);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 12, attribution: 'Imagens © Esri e colaboradores' }).addTo(mapa);
+    if (inicial) pino = L.circleMarker([inicial.lat, inicial.lng], { radius: 9, color: '#fff', fillColor: '#D97706', fillOpacity: 1 }).addTo(mapa);
+    mapa.on('click', (e) => {
+      const p = e.latlng.wrap();
+      if (!aoClicar) return;
+      pino?.remove(); pino = L.circleMarker(e.latlng, { radius: 9, color: '#fff', fillColor: '#D97706', fillOpacity: 1 }).addTo(mapa);
+      aoClicar(Number(p.lat.toFixed(4)), Number(p.lng.toFixed(4)));
+    });
+    aoSair(() => mapa.remove());
+  });
+  return { no: div, alvo(a) { aoClicar = null; if (mapa) { const c = L.circle([a.lat, a.lng], { radius: a.raioKm * 1000, color: '#10B981' }).addTo(mapa); mapa.fitBounds(c.getBounds().pad(0.5)); } } };
+}
+
+/* ===== xlsx ===== */
+// Gera um .xlsx simples (ZIP sem compressão), sem bibliotecas.
+function gerarXlsx(linhas) {
+  const enc = new TextEncoder();
+  const esc = (s) => String(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const folha = linhas.map((l) => '<row>' + l.map((c) => (typeof c === 'number' ? `<c><v>${c}</v></c>` : `<c t="inlineStr"><is><t>${esc(c)}</t></is></c>`)).join('') + '</row>').join('');
+  const x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns = 'http://schemas.openxmlformats.org';
+  const arquivos = {
+    '[Content_Types].xml': `${x}<Types xmlns="${ns}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`,
+    '_rels/.rels': `${x}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `${x}<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets><sheet name="Relatorio" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `${x}<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="rId1" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    'xl/worksheets/sheet1.xml': `${x}<worksheet xmlns="${ns}/spreadsheetml/2006/main"><sheetData>${folha}</sheetData></worksheet>`,
+  };
+  const crc = (b) => { let c = ~0; for (const v of b) { c ^= v; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); } return ~c >>> 0; };
+  const bloco = (...campos) => { const n = campos.reduce((a, [, t]) => a + t, 0), d = new DataView(new ArrayBuffer(n)); let p = 0; for (const [v, t] of campos) { t === 2 ? d.setUint16(p, v, true) : d.setUint32(p, v, true); p += t; } return new Uint8Array(d.buffer); };
+  const partes = [], indice = []; let pos = 0;
+  for (const [nome, conteudo] of Object.entries(arquivos)) {
+    const n = enc.encode(nome), d = enc.encode(conteudo), c = crc(d);
+    const comum = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [c, 4], [d.length, 4], [d.length, 4], [n.length, 2], [0, 2]];
+    const local = bloco([0x04034b50, 4], ...comum);
+    indice.push(bloco([0x02014b50, 4], [20, 2], ...comum, [0, 2], [0, 2], [0, 2], [0, 4], [pos, 4]), n);
+    partes.push(local, n, d); pos += local.length + n.length + d.length;
+  }
+  const tam = indice.reduce((a, b) => a + b.length, 0), q = Object.keys(arquivos).length;
+  return new Blob([...partes, ...indice, bloco([0x06054b50, 4], [0, 2], [0, 2], [q, 2], [q, 2], [tam, 4], [pos, 4], [0, 2])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+
+/* ===== jogos ===== */
+const CONTROLES = {
+  temperatura: ['🌡️ Temperatura média', -30, 45, '°C', 10], umidade: ['💧 Umidade / chuva', 0, 100, '%', 50],
+  altitude: ['⛰️ Altitude', 0, 5000, ' m', 1000], latitude: ['🧭 Latitude (distância do Equador)', 0, 90, '°', 20], solo: ['🌱 Fertilidade do solo', 0, 100, '%', 50],
+};
+const BARRAS = { eco: '💰 Economia', amb: '🌳 Meio Ambiente', soc: '👥 Sociedade' };
+
+// Monta a área de resposta de cada tipo de desafio.
+function desafio(q, enviar) {
+  if (q.tipo === 'QUIZ') return { no: el('div', { class: 'alternativas' }, q.alternativas.map((a, i) => el('button', { onclick: (e) => { e.currentTarget.classList.add('sel'); enviar({ opcao: i }); } }, a))) };
+  if (q.tipo === 'CRISIS_CARTA') return { no: el('div', { class: 'alternativas' }, q.opcoes.map((a, i) => el('button', { onclick: () => enviar({ opcao: i }) }, '🃏 ' + a))) };
+  if (q.tipo === 'PIN_MAPA') {
+    let ponto = null;
+    const ok = botao('📍 Cravar pino', () => enviar(ponto), 'verde'); ok.disabled = true;
+    const mapa = criarMapa((lat, lng) => { ponto = { lat, lng }; ok.disabled = false; });
+    return { no: el('div', {}, q.dica && el('p', {}, '🔎 Pista: ' + q.dica), mapa.no, el('p', {}, ok)), mapa };
+  }
+  if (q.tipo === 'BIOMA_SIM') {
+    const valores = {};
+    const controles = q.controles.map((k) => {
+      const [nome, min, max, un, ini] = CONTROLES[k]; valores[k] = ini;
+      const saida = el('output', {}, ini + un);
+      return el('label', {}, nome + ': ', saida, el('input', { type: 'range', min, max, value: ini, oninput: (e) => { valores[k] = Number(e.target.value); saida.textContent = valores[k] + un; } }));
+    });
+    return { no: el('div', {}, controles, el('p', {}, botao('🧪 Testar ecossistema', () => enviar({ valores }), 'verde'))) };
+  }
+  const escolhas = [];
+  const total = el('p', { class: 'selo' });
+  const atualizar = () => {
+    let c = 0, d = 0; q.trechos.forEach((t, i) => { const o = t.opcoes[escolhas[i]]; if (o) { c += o.custo; d += o.dias; } });
+    total.textContent = `Gasto: $${c} de $${q.orcamento} • Tempo: ${d} de ${q.prazo} dias`;
+  };
+  atualizar();
+  return { no: el('div', {}, total, q.trechos.map((t, i) => el('fieldset', { class: 'cartao' }, el('legend', {}, '🚚 ' + t.nome), t.opcoes.map((o, j) => el('label', { class: 'linha' }, el('input', { type: 'radio', name: 'trecho' + i, onchange: () => { escolhas[i] = j; atualizar(); } }), `${o.modal} — $${o.custo}, ${o.dias} dia(s)`)))), botao('🚀 Despachar carga', () => { if (q.trechos.some((_, i) => escolhas[i] == null)) return avisar('Escolha um transporte em cada trecho.'); return enviar({ escolhas }); }, 'verde')) };
+}
+
+function cenario(e) {
+  const partes = [];
+  if (e.ponte) {
+    for (const [nome, n] of [['Você', e.ponte.voce], ['🤖 Rival', e.ponte.rival]])
+      partes.push(el('div', {}, `${nome}: ${Math.min(n, e.ponte.meta)}/${e.ponte.meta} blocos`, el('div', { class: 'ponte' }, Array.from({ length: e.ponte.meta }, (_, i) => el('i', { class: i < n ? 'on' : '' })))));
+  } else {
+    const f = e.total ? e.indice / e.total : 0;
+    const m = el('div', { class: 'montanha' });
+    m.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 92,18 100,30 100,100" fill="#1E3A8A" opacity=".85"/></svg>';
+    m.append(el('span', { class: 'alpinista', style: `left:${6 + f * 84}%;bottom:${e.ravina ? 0 : 4 + f * 52}%` }, e.ravina ? '🕳️' : '🧗'), el('span', { class: 'alpinista', style: 'left:92%;bottom:62%' }, '🚩'));
+    partes.push(m);
+  }
+  if (e.barras) partes.push(el('div', { class: 'grade' }, Object.entries(BARRAS).map(([k, n]) => el('div', {}, `${n}: ${e.barras[k]}`, el('div', { class: 'barra' }, el('i', { style: `width:${e.barras[k]}%` }))))));
+  return partes;
+}
+
+function textoResultado(r, q) {
+  const linhas = [];
+  if (r.estourou) linhas.push('⏰ O tempo acabou.');
+  if (r.gabarito && !r.certo) linhas.push('Resposta correta: ' + r.gabarito);
+  if (r.distancia != null) linhas.push(`Seu pino ficou a ${r.distancia} km do alvo.`);
+  if (r.alvo && q.tipo === 'BIOMA_SIM') linhas.push('Faixas ideais: ' + Object.entries(r.alvo).map(([k, [a, b]]) => `${CONTROLES[k][0]} ${a} a ${b}${CONTROLES[k][3]}`).join(' • '));
+  if (r.efeitos) linhas.push(Object.entries(BARRAS).map(([k, n]) => `${n} ${r.efeitos[k] >= 0 ? '+' : ''}${r.efeitos[k]}`).join(' • '));
+  if (r.custo != null) linhas.push(`Sua rota: $${r.custo} em ${r.dias} dias.`);
+  if (r.ganho) linhas.push(`⛰️ +${r.ganho} m`);
+  if (r.caiu) linhas.push('🕳️ Dois erros seguidos: você escorregou para a Ravina (−200 m). Acerte 3 perguntas seguidas para sair!');
+  if (r.resgatado) linhas.push('🪢 Resgate concluído! De volta à trilha.');
+  return linhas;
+}
+
+async function telaPartida(id) {
+  const token = guardar.ler('convidado:' + id) || undefined;
+  let v;
+  const carregar = async () => {
+    // cada questão é uma "tela nova": cancela cronômetros e verificações anteriores
+    App.limpezas.splice(0).forEach((f) => f()); v = ++App.versao;
+    const e = await api('/partidas/' + id, { token });
+    if (v !== App.versao) return;
+    if (e.aguardando) {
+      tela(el('div', { class: 'cartao' }, el('h1', {}, '⛺ Acampamento base'), el('p', {}, `${e.nome}, você está dentro! Espere o professor iniciar a escalada.`)));
+      return repetir(async () => { const n = await api('/partidas/' + id, { token }); if (!n.aguardando) { carregar(); return false; } }, 2500);
+    }
+    const voltar = link('Voltar ao início', App.eu ? '#/aluno' : '#/', 'claro');
+    if (e.fim || !e.questao) {
+      const venceu = e.ponte && e.ponte.voce > e.ponte.rival;
+      const empate = e.ponte && e.ponte.voce === e.ponte.rival;
+      return tela(el('div', { class: 'cartao' }, el('h1', {}, e.ponte ? (venceu ? '🏆 Você venceu o duelo!' : empate ? '🤝 Empate no abismo' : '🤖 O rival venceu desta vez') : '🏁 Fim da expedição'),
+        el('p', { class: 'codigo' }, e.altitude + ' m'), el('p', {}, `✅ ${e.acertos} acertos • ❌ ${e.erros} erros • 🕳️ ${e.quedas} quedas`),
+        App.eu ? el('p', {}, `💎 +${e.quartzo} Cristais de Quartzo`) : el('p', { class: 'pequeno' }, 'Crie uma conta para guardar cristais e carimbos.'), voltar));
+    }
+    const q = e.questao;
+    let enviado = false, relogio;
+    const cron = el('span', { class: 'selo' });
+    const area = el('div');
+    const parar = () => clearInterval(relogio);
+    const enviar = async (resposta) => {
+      if (enviado) return;
+      enviado = true; parar();
+      area.querySelectorAll('button,input').forEach((b) => (b.disabled = true));
+      try {
+        const { resultado: r } = await api(`/partidas/${id}/responder`, { token, corpo: { passo: e.passo, resposta } });
+        if (v !== App.versao) return;
+        if (r.alvo && d.mapa) d.mapa.alvo(r.alvo);
+        const caixa = el('div', { class: 'cartao ' + (r.certo ? 'certo' : 'errado'), role: 'status' }, el('h2', {}, r.certo ? '✅ Mandou bem!' : '❌ Não foi dessa vez'), textoResultado(r, q).map((t) => el('p', {}, t)), el('p', {}, r.explicacao), botao('Continuar ➜', carregar));
+        area.after(caixa); caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } catch (x) { avisar(x.message); carregar(); }
+    };
+    const d = desafio(q, enviar);
+    area.append(d.no);
+    tela(el('div', { class: 'linha' }, el('span', { class: 'selo' }, `⛰️ ${e.altitude} m`), el('span', { class: 'selo' }, `Desafio ${Math.min(e.indice + 1, e.total)}/${e.total}`), e.equipe && el('span', { class: 'selo' }, 'Cordada ' + e.equipe), cron),
+      e.ravina && el('div', { class: 'ravina' }, `🕳️ Você está na Ravina! Resgate: ${e.ravina.acertos}/3 acertos seguidos`),
+      cenario(e), el('div', { class: 'cartao' }, el('p', { class: 'pequeno' }, `${q.tema} • BNCC ${q.bncc}`), q.chefe && el('p', { class: 'selo' }, '👑 Pico Chefe: vale o dobro!'), el('h2', {}, q.enunciado), area), voltar);
+    if (e.restante != null) {
+      const fim = Date.now() + e.restante * 1000;
+      const bater = () => { const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); cron.textContent = `⏱️ ${s}s`; if (!s) enviar({ pulou: true }); };
+      relogio = setInterval(bater, 500); aoSair(parar); bater();
+    }
+    // Se o professor encerrar a sala, o aluno vê o resultado.
+    if (e.sessao === 'EM_ANDAMENTO') repetir(async () => { if (enviado) return false; const n = await api('/partidas/' + id, { token }); if (n.fim) { parar(); carregar(); return false; } }, 5000);
+  };
+  await carregar();
+}
+
+/* ===== professor ===== */
+const ABAS = { explorar: '🔭 Explorar', biblioteca: '📚 Minha Biblioteca', sessoes: '🚩 Expedições iniciadas', turmas: '👥 Turmas', relatorios: '📊 Relatórios' };
+const TIPOS = { QUIZ: 'Quiz', PIN_MAPA: 'Pino no Mapa', BIOMA_SIM: 'Simulador de Bioma', CRISIS_CARTA: 'Carta de Crise', ROTA: 'Rota' };
+const MODOS = { AO_VIVO: 'Ao vivo', DEVER_CASA: 'Dever de casa', EQUIPE: 'Equipe (Cordada)' };
+
+const painel = (aba, ...c) => tela(el('div', { class: 'painel' }, el('div', { class: 'abas' }, Object.entries(ABAS).map(([k, n]) => el('a', { href: '#/prof/' + k, class: k === aba ? 'ativa' : '' }, n))), el('div', {}, c)));
+
+async function iniciar(exp) {
+  const v = App.versao;
+  const turmas = await api('/turmas'); if (v !== App.versao) return;
+  const turma = seletor({ '': 'Sem turma', ...Object.fromEntries(turmas.map((t) => [t.id, t.nome])) });
+  const vezes = el('input', { type: 'number', min: 1, max: 10, value: 1 });
+  const modo = seletor(MODOS), prazo = el('input', { type: 'datetime-local' });
+  const bloco = el('div', {}, campo('Prazo de entrega', prazo), campo('Limite de tentativas (alunos com conta)', vezes)); bloco.hidden = true;
+  modo.onchange = () => (bloco.hidden = modo.value !== 'DEVER_CASA');
+  painel('biblioteca', el('h1', {}, 'Iniciar expedição'), el('div', { class: 'cartao' }, el('h2', {}, exp.titulo), campo('Modo de jogo', modo), campo('Turma', turma), bloco,
+    el('p', {}, botao('▶️ Jogar', async () => {
+      const s = await api('/sessoes', { corpo: { expedicaoId: exp.id, modo: modo.value, turmaId: turma.value || null, maxTentativas: Number(vezes.value), expira: prazo.value ? new Date(prazo.value).toISOString() : null } });
+      location.hash = '#/sala/' + s.id;
+    }, 'verde'))));
+}
+
+function cartaoExp(e, minha, recarregar) {
+  return el('div', { class: 'cartao' }, el('strong', {}, e.titulo), el('span', {}, e.oficial ? el('span', { class: 'selo' }, '✔ Oficial') : e.publica ? 'Pública' : 'Privada'),
+    el('span', { class: 'pequeno' }, `${App.meta.niveis[e.nivel]} • ${e.total} desafios${minha ? ' • 📁 ' + e.pasta : ''}`),
+    el('span', { class: 'pequeno' }, e.temas.join(', ')), el('span', { class: 'pequeno' }, `BNCC: ${e.bncc.join(', ')}`), el('span', { class: 'pequeno' }, 'Acerto médio: ' + (e.taxa == null ? 'sem dados' : e.taxa + '%')),
+    el('div', { class: 'linha' }, botao('Iniciar Expedição', () => iniciar(e), 'verde'), botao('Visualizar', () => visualizar(e.id), 'claro'),
+      minha ? [link('Editar', '#/estudio/' + e.id, 'claro'), botao('Apagar', async () => { if (confirm('Apagar esta expedição?')) { await api('/expedicoes/' + e.id, { metodo: 'DELETE' }); recarregar(); } }, 'claro')]
+        : botao('Clonar e editar', async () => { const n = await api(`/expedicoes/${e.id}/clonar`, { metodo: 'POST' }); location.hash = '#/estudio/' + n.id; }, 'claro')));
+}
+
+async function visualizar(id) {
+  const v = App.versao;
+  const e = await api('/expedicoes/' + id); if (v !== App.versao) return;
+  painel('explorar', el('h1', {}, e.titulo), e.questoes.map((q, i) => el('div', { class: 'cartao' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), el('p', {}, `${i + 1}. ${q.enunciado}`), el('p', { class: 'pequeno' }, `${q.tema} • ${q.bncc} — ${q.explicacao}`))), botao('Voltar', () => telaProf('explorar'), 'claro'));
+}
+
+async function telaProf(aba = 'explorar') {
+  const v = App.versao;
+  const ok = () => v === App.versao;
+  if (aba === 'explorar' || aba === 'biblioteca') {
+    const minha = aba === 'biblioteca';
+    const lista = await api(minha ? '/biblioteca' : '/explorar'); if (!ok()) return;
+    const busca = el('input', { placeholder: 'Buscar por título, tema ou código BNCC' });
+    const nivel = seletor({ '': 'Todas as séries', ...App.meta.niveis }), tipo = seletor({ '': 'Todos os tipos', ...TIPOS });
+    const grade = el('div', { class: 'grade' });
+    const filtrar = () => {
+      const t = busca.value.toLowerCase();
+      const f = lista.filter((e) => (!nivel.value || e.nivel === nivel.value) && (!tipo.value || e.tipos.includes(tipo.value)) && [e.titulo, e.pasta, ...e.temas, ...e.bncc].join(' ').toLowerCase().includes(t)).sort((a, b) => (minha ? a.pasta.localeCompare(b.pasta) : 0));
+      grade.replaceChildren(...(f.length ? f.map((e) => cartaoExp(e, minha, () => telaProf(aba))) : [el('p', {}, minha ? 'Nenhuma expedição ainda. Crie a primeira!' : 'Nada encontrado.')]));
+    };
+    busca.oninput = nivel.onchange = tipo.onchange = filtrar; filtrar();
+    return painel(aba, el('h1', {}, ABAS[aba]), minha && el('p', {}, link('+ Criar Nova Expedição', '#/estudio', 'terra')), el('div', { class: 'cartao linha' }, busca, nivel, tipo), grade);
+  }
+  if (aba === 'turmas') {
+    const turmas = await api('/turmas'); if (!ok()) return;
+    const nome = el('input', { placeholder: 'Ex.: 6º Ano B' });
+    return painel(aba, el('h1', {}, ABAS[aba]), el('div', { class: 'cartao linha' }, nome, botao('Criar turma', async () => { await api('/turmas', { corpo: { nome: nome.value } }); telaProf(aba); }, 'verde')),
+      turmas.map((t) => el('div', { class: 'cartao' }, el('h2', {}, t.nome), el('p', {}, 'Código de convite: ', el('strong', {}, t.codigo)),
+        t.alunos.length ? tabela(['Aluno', 'Altitude na semana', 'Altitude total'], t.alunos.map((a) => [a.nome, a.semana + ' m', a.altitude + ' m'])) : el('p', { class: 'pequeno' }, 'Nenhum aluno ainda.'))));
+  }
+  const sessoes = await api('/sessoes'); if (!ok()) return;
+  if (aba === 'relatorios') {
+    const cab = ['Nome da Expedição', 'Turma', 'Data', 'Modo', 'Participantes', 'Precisão Média (%)'];
+    const linhas = sessoes.map((s) => [s.titulo, s.turma || '—', new Date(s.criada).toLocaleDateString('pt-BR'), MODOS[s.modo], s.jogadores, s.precisao ?? '—']);
+    return painel(aba, el('h1', {}, 'Visão geral das expedições'), el('div', { class: 'cartao' }, exportar('visao-geral', cab, linhas),
+      tabela([...cab, 'Ações'], linhas.map((l, i) => [...l, el('div', { class: 'linha' }, link('Ver Relatório', '#/relatorio/' + sessoes[i].id, 'claro'), botao('Reaplicar', () => iniciar({ id: sessoes[i].expedicaoId, titulo: sessoes[i].titulo }), 'claro'))]))));
+  }
+  painel(aba, el('h1', {}, ABAS[aba]), sessoes.length ? sessoes.map((s) => el('div', { class: 'cartao linha' }, el('div', {}, el('strong', {}, s.titulo), el('div', { class: 'pequeno' }, `${MODOS[s.modo]} • código ${s.pin} • ${s.jogadores} alpinista(s) • ${s.status.replace('_', ' ').toLowerCase()}`)), link(aba === 'relatorios' ? 'Ver relatório' : 'Abrir sala', `#/${aba === 'relatorios' ? 'relatorio' : 'sala'}/${s.id}`, 'claro'))) : el('p', {}, 'Nenhuma expedição iniciada ainda. Vá em Explorar e clique em Jogar.'));
+}
+
+const tabela = (cab, linhas) => el('div', { class: 'tabela' }, el('table', {}, el('thead', {}, el('tr', {}, cab.map((c) => el('th', {}, c)))), el('tbody', {}, linhas.map((l) => el('tr', {}, l.map((c) => el('td', {}, c instanceof Node ? c : String(c))))))));
+const placar = (s) => s.equipes?.length ? tabela(['#', 'Cordada', 'Membros', 'Altitude média'], s.equipes.map((e, i) => [i + 1, 'Cordada ' + e.equipe, e.membros.join(', '), e.altitude + ' m']))
+  : tabela(['#', 'Alpinista', 'Altitude', 'Acertos', 'Erros', 'Quedas'], s.lista.map((p, i) => [i + 1, p.nome + (p.fim ? ' 🏁' : ''), p.altitude + ' m', p.acertos, p.erros, p.quedas]));
+
+async function telaSala(id) {
+  const v = App.versao;
+  let anterior = '';
+  const desenhar = async () => {
+    const s = await api('/sessoes/' + id); if (v !== App.versao) return false;
+    const chave = JSON.stringify(s);
+    if (chave !== anterior) {
+      anterior = chave;
+      const url = `${location.origin}/#/entrar/${s.pin}`;
+      tela(el('h1', {}, s.titulo), el('div', { class: 'cartao' }, el('p', {}, 'Entre na expedição pelo celular ou computador: ', el('strong', {}, url)), el('div', { class: 'codigo' }, s.pin),
+        el('div', { class: 'linha' }, botao('Copiar link', async () => { await navigator.clipboard.writeText(url); avisar('Link copiado!'); }, 'claro'),
+          s.status === 'AGUARDANDO' && botao('▶️ Iniciar escalada', async () => { await api(`/sessoes/${id}/iniciar`, { metodo: 'POST' }); await desenhar(); }, 'verde'),
+          s.status !== 'FINALIZADA' && botao('Encerrar', async () => { if (confirm('Encerrar a expedição para todos?')) { await api(`/sessoes/${id}/encerrar`, { metodo: 'POST' }); await desenhar(); } }, 'perigo'),
+          link('Relatório', '#/relatorio/' + id, 'claro')), s.expira && el('p', {}, 'Prazo: ' + new Date(s.expira).toLocaleString('pt-BR'))),
+        el('div', { class: 'cartao' }, s.status === 'AGUARDANDO' ? [el('h2', {}, `Alpinistas no acampamento base (${s.lista.length})`), el('div', { class: 'fichas' }, s.lista.map((p) => el('span', {}, '🧗 ' + p.nome)))] : [el('h2', {}, '🏆 Ranking de altitude'), placar(s)]));
+    }
+    return s.status !== 'FINALIZADA';
+  };
+  if (await desenhar()) repetir(desenhar, 2500);
+}
+
+function baixar(nome, blob) {
+  const a = el('a', { href: URL.createObjectURL(blob), download: nome });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function exportar(nome, cab, linhas) {
+  const seguro = (c) => { let t = String(c); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+  return el('div', { class: 'linha' },
+    botao('CSV', () => baixar(nome + '.csv', new Blob(['\ufeff' + [cab, ...linhas].map((l) => l.map(seguro).join(';')).join('\r\n')], { type: 'text/csv' })), 'claro'),
+    botao('Excel (.xlsx)', () => baixar(nome + '.xlsx', gerarXlsx([cab, ...linhas])), 'claro'),
+    botao('PDF (imprimir)', () => print(), 'claro'));
+}
+
+async function telaRelatorio(id) {
+  const v = App.versao;
+  const s = await api('/sessoes/' + id); if (v !== App.versao) return;
+  const revisar = async (qid) => { const e = await api(`/sessoes/${id}/revisao`, { corpo: { qid } }); location.hash = '#/estudio/' + e.id; };
+  const t = (x, suf = '') => (x == null ? '—' : x + suf);
+  const cabB = ['Nome do Aluno', 'E-mail', 'Status', 'Altitude (m)', 'Acertos / Total', 'Quedas em Ravinas', 'Nota Sugerida (0 a 10)', 'Tempo Médio por Questão'];
+  const linB = s.boletim.map((a) => [a.nome, a.email || '—', a.status, a.altitude, `${a.acertos} de ${a.total}`, a.quedas, t(a.nota), t(a.tempoMedio, 's')]);
+  const cabM = ['Nº / Jogo', 'Habilidade BNCC', 'Tema', '% de Acerto', 'Índice de Queda na Ravina'];
+  const linM = s.matriz.map((q) => [`${q.n} — ${TIPOS[q.tipo]}: ${q.enunciado}`, q.bncc, q.tema, t(q.acerto, '%'), t(q.queda, '%')]);
+  painel('relatorios', el('h1', {}, 'Relatório — ' + s.titulo), el('div', { class: 'cartao' }, el('h2', {}, 'Precisão geral: ' + (s.precisao == null ? 'sem respostas' : s.precisao + '%')), botao('✨ Criar Revisão Automática', () => revisar(), 'terra')),
+    el('div', { class: 'cartao' }, el('h2', {}, 'Boletim da turma'), exportar('boletim-' + s.pin, cabB, linB), tabela(cabB, linB)),
+    el('div', { class: 'cartao' }, el('h2', {}, '🔥 Mapa de Ravinas (BNCC)'), exportar('mapa-de-ravinas-' + s.pin, cabM, linM),
+      tabela([...cabM, 'Ação'], linM.map((l, i) => [...l, s.matriz[i].erraram.length ? el('div', {}, botao('Gerar Atividade de Reforço', () => revisar(s.matriz[i].qid), 'claro'), el('div', { class: 'pequeno' }, 'Erraram: ' + s.matriz[i].erraram.join(', '))) : '—']))));
+}
+
+// ---------- estúdio ----------
+function editorQuestao(q, remover) {
+  const entrada = (v, extra) => el('input', { value: v ?? '', ...extra });
+  const enun = el('textarea', { value: q.enunciado || '', rows: 2 }), tema = entrada(q.tema), bncc = entrada(q.bncc), expl = entrada(q.explicacao);
+  const tempo = entrada(q.tempo ?? 30, { type: 'number', min: 0, max: 600 }), alt = entrada(q.altitude ?? 200, { type: 'number', min: 50, max: 1000 });
+  let params, ler;
+  if (q.tipo === 'QUIZ') {
+    const p = q.params || { alternativas: ['', '', '', ''], correta: 0 };
+    const nome = 'c' + Math.random();
+    const ops = [0, 1, 2, 3, 4, 5].slice(0, Math.max(4, p.alternativas.length)).map((i) => ({ r: el('input', { type: 'radio', name: nome, checked: i === p.correta }), t: entrada(p.alternativas[i], { placeholder: 'Alternativa ' + (i + 1) }) }));
+    params = el('div', {}, el('p', { class: 'pequeno' }, 'Marque a bolinha da alternativa correta.'), ops.map((o) => el('div', { class: 'linha' }, o.r, el('div', { style: 'flex:1' }, o.t))));
+    ler = () => { const cheias = ops.filter((o) => o.t.value.trim()); const c = cheias.findIndex((o) => o.r.checked); if (c < 0) throw new Error('Marque uma alternativa correta preenchida.'); return { alternativas: cheias.map((o) => o.t.value), correta: c }; };
+  } else if (q.tipo === 'PIN_MAPA') {
+    const p = q.params || {};
+    const lat = entrada(p.lat, { type: 'number', step: 'any' }), lng = entrada(p.lng, { type: 'number', step: 'any' }), raio = entrada(p.raioKm ?? 500, { type: 'number' }), dica = entrada(p.dica);
+    const mapa = criarMapa((a, b) => { lat.value = a; lng.value = b; }, p.lat != null ? p : null);
+    params = el('div', {}, el('p', { class: 'pequeno' }, 'Clique no mapa para marcar o alvo.'), mapa.no, campo('Latitude', lat), campo('Longitude', lng), campo('Raio aceito (km)', raio), campo('Pista (opcional)', dica));
+    ler = () => ({ lat: lat.value, lng: lng.value, raioKm: raio.value, dica: dica.value });
+  } else if (q.tipo === 'BIOMA_SIM') {
+    const linhas = Object.entries(CONTROLES).map(([k, [nome]]) => { const a = q.params?.alvo?.[k]; const usa = el('input', { type: 'checkbox', checked: !!a }), min = entrada(a?.[0], { type: 'number', placeholder: 'mín.' }), max = entrada(a?.[1], { type: 'number', placeholder: 'máx.' }); return { k, usa, min, max, no: el('div', {}, el('label', { class: 'linha' }, usa, nome), el('div', { class: 'linha' }, min, max)) }; });
+    params = el('div', {}, linhas.map((l) => l.no));
+    ler = () => ({ alvo: Object.fromEntries(linhas.filter((l) => l.usa.checked).map((l) => { if (l.min.value === '' || l.max.value === '') throw new Error('Preencha mínimo e máximo do bioma.'); return [l.k, [l.min.value, l.max.value]]; })) });
+  }
+  const pronto = q.tipo === 'CRISIS_CARTA' || q.tipo === 'ROTA';
+  let modelo;
+  if (pronto) {
+    const ops = App.meta.modelos.filter((m) => m.tipo === q.tipo);
+    modelo = seletor(Object.fromEntries(ops.map((m) => [m.id, m.enunciado])), ops.find((m) => m.enunciado === q.enunciado)?.id);
+  }
+  const no = el('div', { class: 'cartao' }, el('div', { class: 'linha' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), botao('Remover', () => remover(), 'claro')),
+    pronto ? campo('Desafio do banco oficial', modelo) : [campo('Pergunta', enun), params, campo('Tema', tema), campo('Código BNCC', bncc), campo('Explicação pedagógica', expl)],
+    el('div', { class: 'linha' }, el('div', {}, campo('Tempo (s, 0 = livre)', tempo)), el('div', {}, campo('Altitude (m)', alt))));
+  return { no, ler: () => pronto ? { tipo: q.tipo, modeloId: modelo.value, tempo: tempo.value, altitude: alt.value } : { tipo: q.tipo, enunciado: enun.value, tema: tema.value, bncc: bncc.value, explicacao: expl.value, tempo: tempo.value, altitude: alt.value, params: ler() } };
+}
+
+async function telaEstudio(id) {
+  const v = App.versao;
+  const e = id ? await api('/expedicoes/' + id) : { titulo: '', nivel: 'f2', pasta: '', publica: false, questoes: [] };
+  if (v !== App.versao) return;
+  const titulo = el('input', { value: e.titulo }), nivel = seletor(App.meta.niveis, e.nivel), pasta = el('input', { value: e.pasta, placeholder: 'Ex.: 6º Ano - 1º Bimestre' }), publica = el('input', { type: 'checkbox', checked: e.publica });
+  const lista = el('div'), editores = [];
+  const add = (q) => { const ed = editorQuestao(q, () => { editores.splice(editores.indexOf(ed), 1); ed.no.remove(); }); editores.push(ed); lista.append(ed.no); };
+  e.questoes.forEach(add);
+  let salvo = id;
+  const salvar = async () => {
+    const corpo = { titulo: titulo.value, nivel: nivel.value, pasta: pasta.value, publica: publica.checked, questoes: editores.map((x) => x.ler()) };
+    const r = await api(salvo ? '/expedicoes/' + salvo : '/expedicoes', { metodo: salvo ? 'PUT' : 'POST', corpo });
+    salvo = r.id; return r;
+  };
+  painel('biblioteca', el('h1', {}, 'Estúdio de criação'), el('div', { class: 'cartao' }, campo('Título', titulo), campo('Série', nivel), campo('Pasta', pasta), el('label', { class: 'linha' }, publica, 'Compartilhar na biblioteca comunitária')),
+    lista, el('div', { class: 'cartao' }, el('strong', {}, 'Adicionar desafio'), el('div', { class: 'linha' }, Object.entries(TIPOS).map(([k, n]) => botao('+ ' + n, () => add({ tipo: k }), 'claro')))),
+    el('div', { class: 'linha' }, botao('Salvar', async () => { await salvar(); avisar('Expedição salva!'); }, 'verde'), botao('Salvar e jogar', async () => iniciar(await salvar()), 'terra')));
+}
+
+/* ===== app ===== */
+function entrarComCodigo(pin = '') {
+  const cod = el('input', { value: pin, inputMode: 'numeric', maxLength: 7, placeholder: 'Código de 6 dígitos', 'aria-label': 'Código da sala' });
+  const nome = el('input', { maxLength: 30, placeholder: 'Seu nome de alpinista', 'aria-label': 'Seu nome' });
+  return el('form', { class: 'cartao', onsubmit: async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api('/entrar', { corpo: { pin: cod.value, nome: nome.value } });
+      if (r.token) guardar.por('convidado:' + r.id, r.token);
+      location.hash = '#/jogar/' + r.id;
+    } catch (e) { avisar(e.message); }
+  } }, el('h2', {}, '🎟️ Entrar com PIN da Sala'), el('div', { class: 'linha' }, cod, !App.eu && nome, el('button', { class: 'btn verde' }, 'Entrar na sala')));
+}
+
+function telaInicial() {
+  tela(el('h1', {}, 'Geografia é uma expedição.'), el('p', {}, 'Acerte para escalar montanhas. Errou duas seguidas? Ravina! Do 1º ano ao Ensino Médio.'),
+    entrarComCodigo(), el('p', {}, link(App.eu ? 'Ir para o meu painel' : 'Entrar / Criar Conta', App.eu ? painelDe(App.eu) : '#/login', 'terra')),
+    el('div', { class: 'grade' }, [['🧗', 'A Escalada', 'Suba 200 m a cada acerto.'], ['🕵️', 'Detetive de Coordenadas', 'Crave o pino no mapa.'], ['🧪', 'Engenheiro de Biomas', 'Monte ecossistemas.'], ['🌍', 'Crisis: Gestor Global', 'Decida e equilibre o território.'], ['🌉', 'Ponte sobre a Ravina', 'Duelo contra o rival.'], ['🚢', 'Rota das Mercadorias', 'Logística com orçamento e prazo.']].map(([i, n, d]) => el('div', { class: 'cartao' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)))));
+}
+
+function telaLogin(cadastro = false) {
+  const nome = el('input', { autocomplete: 'name' }), email = el('input', { type: 'email', autocomplete: 'email', required: true }), senha = el('input', { type: 'password', required: true, autocomplete: cadastro ? 'new-password' : 'current-password' });
+  const papel = seletor({ ALUNO: 'Sou Estudante', PROFESSOR: 'Sou Professor' }), nivel = seletor(App.meta.niveis, 'f2');
+  tela(App.meta.google && el('p', { style: 'text-align:center' }, link('Continuar com o Google', '/auth/google', '')), el('form', { class: 'cartao', style: 'max-width:440px;margin:auto', onsubmit: async (ev) => {
+    ev.preventDefault();
+    try {
+      const r = await api(cadastro ? '/cadastro' : '/login', { corpo: { nome: nome.value, email: email.value, senha: senha.value, papel: papel.value, nivel: nivel.value } });
+      guardar.por('token', r.token); App.eu = r.usuario; location.hash = r.usuario.papel === 'PROFESSOR' ? '#/prof' : '#/aluno';
+    } catch (e) { avisar(e.message); }
+  } }, el('h1', {}, cadastro ? 'Criar conta' : 'Entrar'), cadastro && [campo('Nome', nome), campo('Eu…', papel), campo('Série', nivel)], campo('E-mail', email), campo(cadastro ? 'Senha (mínimo 8 caracteres)' : 'Senha', senha),
+    el('p', {}, el('button', { class: 'btn verde' }, cadastro ? 'Cadastrar' : 'Entrar')), el('a', { href: cadastro ? '#/login' : '#/cadastro' }, cadastro ? 'Já tenho conta' : 'Criar uma conta')));
+}
+
+async function telaAluno() {
+  const v = App.versao;
+  const [eu, loja, ligaS, turmas] = await Promise.all([api('/eu'), api('/loja'), api('/liga'), api('/turmas')]);
+  if (v !== App.versao) return;
+  App.eu = eu;
+  const nivel = seletor(App.meta.niveis, guardar.ler('nivel') || eu.nivel);
+  nivel.onchange = () => guardar.por('nivel', nivel.value);
+  const turma = el('input', { placeholder: 'Código da turma', 'aria-label': 'Código da turma' });
+  const equip = loja.filter((i) => eu.itens.includes(i.id)).map((i) => i.icone).join(' ');
+  tela(el('h1', {}, eu.avatar && el('span', { class: 'avatar', style: 'background:' + eu.avatar.cor }, eu.avatar.roupa + eu.avatar.mochila), ` ${eu.nome} ${equip}`), el('div', { class: 'fichas' }, el('span', {}, `⛰️ ${eu.altitude} m`), el('span', {}, `💎 ${eu.quartzo} quartzos`), el('span', {}, `🏅 Liga ${eu.liga}`)),
+    entrarComCodigo(), el('h2', {}, 'Mini-jogos'), campo('Série', nivel),
+    el('div', { class: 'grade' }, Object.entries(App.meta.jogos).map(([k, j]) => el('div', { class: 'cartao' }, el('strong', {}, j.nome), botao('Jogar', async () => { const r = await api('/partidas', { corpo: { jogo: k, nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'verde')))),
+    el('h2', {}, '🛒 Loja de Equipamentos'), el('div', { class: 'grade' }, loja.map((i) => el('div', { class: 'cartao' }, el('strong', {}, `${i.icone} ${i.nome}`), eu.itens.includes(i.id) ? el('span', { class: 'selo' }, 'Equipado') : botao(`Comprar — 💎 ${i.preco}`, async () => { await api('/loja/comprar', { corpo: { item: i.id } }); telaAluno(); }, 'terra')))),
+    el('h2', {}, '🛂 Passaporte Geográfico'), eu.carimbos.length ? el('div', { class: 'grade' }, eu.carimbos.map((c) => el('div', { class: 'cartao certo' }, el('strong', {}, '📮 ' + c.tema), el('span', { class: 'pequeno' }, c.curiosidade)))) : el('p', {}, 'Acerte tudo de um tema numa partida para ganhar o carimbo.'),
+    el('h2', {}, `🏆 Liga ${ligaS.liga} (semana)`), el('div', { class: 'cartao' }, tabela(['#', 'Alpinista', 'Altitude'], ligaS.ranking.map((r, i) => [i + 1, r.nome + (r.eu ? ' (você)' : ''), r.altitude + ' m']))),
+    el('h2', {}, '👥 Minhas turmas'), el('div', { class: 'cartao' }, el('p', {}, turmas.map((t) => t.nome).join(', ') || 'Nenhuma ainda.'), el('div', { class: 'linha' }, turma, botao('Entrar na turma', async () => { await api('/turmas/entrar', { corpo: { codigo: turma.value } }); telaAluno(); }, 'claro'))));
+}
+
+const SERIES = ['1º EF', '2º EF', '3º EF', '4º EF', '5º EF', '6º EF', '7º EF', '8º EF', '9º EF', '1º EM', '2º EM', '3º EM'];
+const painelDe = (u) => (!u.papel ? '#/onboarding' : u.papel === 'PROFESSOR' ? '#/prof' : '#/aluno');
+
+function telaOnboarding() {
+  const papel = seletor({ ALUNO: 'Sou Estudante', PROFESSOR: 'Sou Professor' });
+  const escola = el('input', { maxLength: 100 }), nivel = seletor(App.meta.niveis, 'f2');
+  const series = SERIES.map((s) => ({ s, c: el('input', { type: 'checkbox' }) }));
+  const cor = el('input', { type: 'color', value: '#d97706' });
+  const roupa = seletor({ '🧗': 'Escalador', '🧗‍♀️': 'Escaladora', '🥾': 'Trilheiro' }), mochila = seletor({ '🎒': 'Clássica', '🧳': 'Cargueira', '🗺️': 'Cartógrafa' });
+  const previa = el('div', { class: 'avatar' });
+  const pintar = () => { previa.textContent = roupa.value + mochila.value; previa.style.background = cor.value; };
+  cor.oninput = roupa.onchange = mochila.onchange = pintar; pintar();
+  const prof = el('div', {}, campo('Escola (opcional)', escola), el('p', {}, 'Séries em que leciona:'), el('div', { class: 'linha' }, series.map((x) => el('label', { class: 'linha' }, x.c, x.s))));
+  const aluno = el('div', {}, campo('Série', nivel), el('h2', {}, 'Seu Avatar Alpinista'), previa, campo('Cor', cor), campo('Roupa', roupa), campo('Mochila', mochila));
+  const alternar = () => { prof.hidden = papel.value !== 'PROFESSOR'; aluno.hidden = !prof.hidden; };
+  papel.onchange = alternar; alternar();
+  tela(el('div', { class: 'cartao' }, el('h1', {}, 'Primeira expedição'), campo('Eu…', papel), prof, aluno, el('p', {}, botao('Começar', async () => {
+    App.eu = await api('/onboarding', { corpo: { papel: papel.value, escola: escola.value, series: series.filter((x) => x.c.checked).map((x) => x.s), nivel: nivel.value, avatar: { cor: cor.value, roupa: roupa.value, mochila: mochila.value } } });
+    location.hash = painelDe(App.eu);
+  }, 'verde'))));
+}
+
+function menu() {
+  const m = document.getElementById('menu');
+  m.replaceChildren(...(App.eu ? [el('a', { href: painelDe(App.eu) }, 'Meu painel'), el('button', { onclick: () => { guardar.por('token', null); App.eu = null; location.hash = '#/'; navegar(); } }, 'Sair')] : [el('a', { href: '#/login' }, 'Entrar / Cadastrar')]));
+}
+
+async function navegar() {
+  App.limpezas.splice(0).forEach((f) => f()); App.versao++;
+  const [rota = '', arg] = location.hash.replace(/^#\//, '').split('/');
+  menu();
+  const prof = ['prof', 'sala', 'relatorio', 'estudio'].includes(rota);
+  if ((prof && App.eu?.papel !== 'PROFESSOR') || (rota === 'aluno' && App.eu?.papel !== 'ALUNO')) { location.hash = '#/login'; return; }
+  try {
+    if (rota === 'oauth') { const r = await api('/oauth/sessao', { metodo: 'POST' }); guardar.por('token', r.token); App.eu = r.usuario; location.hash = painelDe(r.usuario); }
+    else if (App.eu && !App.eu.papel) telaOnboarding();
+    else if (rota === 'login') telaLogin(); else if (rota === 'cadastro') telaLogin(true);
+    else if (rota === 'entrar') tela(entrarComCodigo(arg));
+    else if (rota === 'jogar') await telaPartida(arg);
+    else if (rota === 'aluno') await telaAluno();
+    else if (rota === 'prof') await telaProf(arg);
+    else if (rota === 'sala') await telaSala(arg);
+    else if (rota === 'relatorio') await telaRelatorio(arg);
+    else if (rota === 'estudio') await telaEstudio(arg);
+    else telaInicial();
+  } catch (e) { tela(el('div', { class: 'cartao errado' }, el('p', {}, e.message), link('Voltar ao início', '#/'))); }
+}
+
+(async () => {
+  try {
+    App.meta = await api('/meta');
+    if (guardar.ler('token')) App.eu = await api('/eu').catch(() => { guardar.por('token', null); return null; });
+  } catch (e) { return tela(el('p', {}, e.message)); }
+  addEventListener('hashchange', navegar); navegar();
+})();
+
+</script>
+</body>
+</html>
