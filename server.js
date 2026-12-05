@@ -460,7 +460,7 @@ const texto = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const proprio = (obj, k) => (Object.hasOwn(obj, k) ? obj[k] : undefined);
 
 // ---------- alpinista e medalhas ----------
-const AVATAR = { pet: 5, pele: 5, cabelo: 5, penteado: 4, jaqueta: 8, calca: 4, chapeu: 5, corChapeu: 8, mochila: 4, acessorio: 4 };
+const AVATAR = { roupa: 5, pet: 7, pele: 5, cabelo: 5, penteado: 4, jaqueta: 8, calca: 4, chapeu: 5, corChapeu: 8, mochila: 4, acessorio: 4 };
 const limparAvatar = (a) => Object.fromEntries(Object.entries(AVATAR).map(([k, n]) => { const v = Number(a?.[k]); return [k, Number.isInteger(v) && v >= 0 && v < n ? v : 0]; }));
 const sortearAvatar = () => Object.fromEntries(Object.entries(AVATAR).map(([k, n]) => [k, crypto.randomInt(n)]));
 const MEDALHAS = {
