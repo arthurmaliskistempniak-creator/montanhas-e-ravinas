@@ -32,6 +32,7 @@ rode no SQL Editor:
 
     create table estado (id int primary key, dados jsonb not null);
     alter table estado enable row level security;
+    grant select, insert, update on table public.estado to service_role;
 
 e defina no Render `SUPABASE_URL` e `SUPABASE_KEY` (a chave **secreta / service_role**, nunca a pública).
 O banco é guardado como um único documento JSON: serve para uma escola pequena e **uma única instância**.
@@ -57,3 +58,11 @@ a escola deve avaliar as obrigações da LGPD (consentimento e política de priv
 
 ## Conteúdo
 As questões ficam em `server.js`, no bloco "conteúdo (questões)". Revise gabaritos e códigos BNCC antes de usar em avaliação.
+
+## Novidades da versão 2
+- Alpinista customizável e acampamento andável (toque, setas ou WASD) na sala de espera, com reações.
+- Professor: QR code, modo telão, pódio, pegadinhas da turma, remover aluno da sala e botão de compartilhar no Google Classroom (só compartilha o link; não importa turmas nem envia notas).
+- Aluno: sons (com mudo), combo de acertos, medalhas, revisão dos erros, Duelo 1v1 e Trilha Vertical.
+- Perguntas com ilustrações de paisagens (jogo "Olhar de Geógrafo" e expedição oficial).
+- As posições no acampamento ficam só na memória do servidor, sem gravar no banco.
+

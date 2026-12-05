@@ -70,7 +70,7 @@ return { db, carregar, salvar, flush, remoto };
 })();
 
 /* ===== conteúdo (questões) ===== */
-const { NIVEIS, JOGOS, banco, oficiais } = (() => {
+const { NIVEIS, JOGOS, FASES, banco, oficiais } = (() => {
 // Conteúdo oficial. Níveis: f1 (1º–5º EF), f2 (6º–9º EF), em (Ensino Médio).
 const quiz = (tema, bncc, enunciado, alternativas, explicacao) =>
   ({ tipo: 'QUIZ', tema, bncc, enunciado, params: { alternativas, correta: 0 }, explicacao });
@@ -135,6 +135,30 @@ const em = [
   rota('Comércio global', 'EM13CHS202', 'Exporte uma carga da Ásia à Europa. O Canal de Suez está com bloqueios.', 130, 40, [['Ásia → Oriente Médio', [['Navio', 40, 14], ['Avião cargueiro', 130, 2]]], ['Oriente Médio → Europa', [['Contornar a África (Cabo)', 55, 22], ['Esperar na fila de Suez', 45, 40], ['Avião cargueiro', 140, 2]]], ['Porto → Destino', [['Trem', 20, 3], ['Caminhão', 35, 2]]]], 'Rotas alternativas custam tempo e combustível, mas evitam a paralisação.'),
 ];
 
+// Perguntas com ilustração (o desenho fica no index.html). Entram no fim para não mudar os ids antigos.
+const paisagem = (figura, enunciado, alternativas, explicacao, bncc) => {
+  const q = quiz('Paisagens', bncc, enunciado, alternativas, explicacao);
+  q.params.figura = figura; return q;
+};
+f1.push(
+  paisagem('montanha', 'Que forma de relevo aparece em destaque?', ['Montanha', 'Planície', 'Ilha', 'Vale'], 'As montanhas são as grandes elevações do relevo, com topos altos.', 'EF02GE09'),
+  paisagem('ilha', 'Como se chama uma porção de terra cercada de água por todos os lados?', ['Ilha', 'Península', 'Montanha', 'Deserto'], 'A ilha tem água em toda a sua volta.', 'EF02GE09'),
+  paisagem('vulcao', 'O que é esta elevação que solta lava e cinzas?', ['Vulcão', 'Duna', 'Chapada', 'Colina'], 'Vulcões são aberturas por onde o magma chega à superfície.', 'EF03GE04'),
+  paisagem('duna', 'Como se chamam estes montes de areia formados pelo vento?', ['Dunas', 'Falésias', 'Geleiras', 'Mangues'], 'O vento transporta e acumula a areia, formando dunas.', 'EF03GE04'),
+);
+f2.push(
+  paisagem('planalto', 'Superfície elevada e de topo quase plano, como a desta paisagem, é típica de um(a):', ['Planalto', 'Planície', 'Fossa oceânica', 'Restinga'], 'As chapadas são formas de topo plano encontradas em planaltos.', 'EF06GE05'),
+  paisagem('planicie', 'Que forma de relevo é baixa, plana e marcada pela deposição de sedimentos?', ['Planície', 'Planalto', 'Serra', 'Cânion'], 'Nas planícies a deposição supera a erosão.', 'EF06GE05'),
+  paisagem('canion', 'Este vale profundo, de paredes íngremes, escavado por um rio, é um:', ['Cânion', 'Delta', 'Istmo', 'Atol'], 'O rio aprofunda o vale ao longo de muito tempo.', 'EF06GE05'),
+  paisagem('falesia', 'O paredão à beira-mar desgastado pelas ondas chama-se:', ['Falésia', 'Duna', 'Mangue', 'Delta'], 'A abrasão marinha esculpe as falésias.', 'EF06GE05'),
+  paisagem('meandro', 'As curvas acentuadas deste rio em área plana são chamadas de:', ['Meandros', 'Afluentes', 'Cachoeiras', 'Nascentes'], 'Em terrenos planos o rio serpenteia, erodindo uma margem e depositando na outra.', 'EF06GE04'),
+);
+em.push(
+  paisagem('delta', 'Vista do alto: a foz com vários canais e ilhas de sedimentos é um(a):', ['Delta', 'Estuário de canal único', 'Fiorde', 'Istmo'], 'No delta, os sedimentos acumulados dividem o rio em vários braços.', 'EM13CHS301'),
+  paisagem('peninsula', 'Porção de terra cercada de água, mas ligada ao continente por um lado:', ['Península', 'Arquipélago', 'Ilha', 'Estreito'], 'A península mantém ligação terrestre com o continente.', 'EM13CHS101'),
+  paisagem('arquipelago', 'Este conjunto de ilhas próximas é chamado de:', ['Arquipélago', 'Península', 'Cordilheira', 'Enseada'], 'Fernando de Noronha é um exemplo brasileiro de arquipélago.', 'EM13CHS101'),
+);
+
 const NIVEIS = { f1: 'Fundamental I', f2: 'Fundamental II', em: 'Ensino Médio' };
 const JOGOS = {
   escalada: { nome: 'A Escalada', tipos: ['QUIZ', 'PIN_MAPA', 'BIOMA_SIM'] },
@@ -143,6 +167,7 @@ const JOGOS = {
   crisis: { nome: 'Crisis: Gestor Global', tipos: ['CRISIS_CARTA'] },
   ponte: { nome: 'Ponte sobre a Ravina', tipos: ['QUIZ'] },
   rota: { nome: 'Rota das Mercadorias', tipos: ['ROTA'] },
+  paisagem: { nome: 'Olhar de Geógrafo', tipos: ['QUIZ'], figuras: true },
 };
 
 const banco = {};
@@ -153,8 +178,19 @@ const oficiais = Object.keys(banco).map((nivel) => ({
   id: 'oficial-' + nivel, oficial: true, publica: true, nivel,
   titulo: `Expedição Oficial — ${NIVEIS[nivel]}`, pasta: 'Oficiais', questoes: banco[nivel],
 }));
+oficiais.push({ id: 'oficial-paisagens', oficial: true, publica: true, nivel: 'f2', titulo: 'Expedição Oficial — Paisagens ilustradas', pasta: 'Oficiais', questoes: Object.values(banco).flat().filter((q) => q.params.figura) });
 
-return { NIVEIS, JOGOS, banco, oficiais };
+// Fases da Trilha Vertical, da base ao cume.
+const FASES = [
+  { nome: 'Acampamento Base', icone: '⛺', filtro: (q) => q.tipo === 'QUIZ' && !q.params.figura },
+  { nome: 'Floresta Fechada', icone: '🌳', filtro: (q) => q.tipo === 'BIOMA_SIM' },
+  { nome: 'Mirante das Paisagens', icone: '🔭', filtro: (q) => !!q.params.figura },
+  { nome: 'Vila dos Tropeiros', icone: '🛖', filtro: (q) => q.tipo === 'ROTA' || q.tipo === 'CRISIS_CARTA' },
+  { nome: 'Paredão das Coordenadas', icone: '🪨', filtro: (q) => q.tipo === 'PIN_MAPA' },
+  { nome: 'O Cume', icone: '🏔️', filtro: (q) => q.tipo === 'QUIZ' || q.tipo === 'PIN_MAPA' },
+];
+
+return { NIVEIS, JOGOS, FASES, banco, oficiais };
 })();
 
 /* ===== regras do jogo ===== */
@@ -176,7 +212,7 @@ function distanciaKm(a, b, c, d) {
 function novaTentativa(jogo, nivel, questoes, extra) {
   return {
     id: crypto.randomUUID(), jogo, nivel, questoes: JSON.parse(JSON.stringify(questoes)),
-    indice: 0, altitude: 0, acertos: 0, erros: 0, seguidos: 0, quedas: 0,
+    indice: 0, combo: 0, maxCombo: 0, resgates: 0, medalhas: [], altitude: 0, acertos: 0, erros: 0, seguidos: 0, quedas: 0,
     ravina: null, barras: { eco: 50, amb: 50, soc: 50 }, ponte: { voce: 0, rival: 0, meta: Math.max(1, Math.ceil(questoes.length * 0.6)) },
     respostas: [], fim: false, quartzo: 0, ordem: null, inicio: Date.now(), criada: Date.now(), ...extra,
   };
@@ -195,6 +231,7 @@ function publica(t) {
   if (q.tipo === 'QUIZ') {
     if (!t.ordem) t.ordem = embaralhar(q.params.alternativas.map((_, i) => i));
     base.alternativas = t.ordem.map((i) => q.params.alternativas[i]);
+    if (q.params.figura) base.figura = q.params.figura;
   } else if (q.tipo === 'PIN_MAPA') base.dica = q.params.dica;
   else if (q.tipo === 'BIOMA_SIM') base.controles = Object.keys(q.params.alvo);
   else if (q.tipo === 'CRISIS_CARTA') base.opcoes = q.params.opcoes.map((o) => o.texto);
@@ -242,20 +279,26 @@ function responder(t, r) {
   res.estourou = estourou;
   res.explicacao = q.explicacao;
   res.noResgate = noResgate;
-  const registro = { qid: q.id, enunciado: q.enunciado, bncc: q.bncc, tema: q.tema, certo: res.certo, resgate: noResgate, seg: Math.round(q.tempo ? Math.min(gasto, q.tempo) : gasto), caiu: false };
+  const registro = { explicacao: q.explicacao, gabarito: q.tipo === 'QUIZ' ? q.params.alternativas[q.params.correta] : '', figura: q.params.figura || '', distancia: res.distancia ?? null, qid: q.id, enunciado: q.enunciado, bncc: q.bncc, tema: q.tema, certo: res.certo, resgate: noResgate, seg: Math.round(q.tempo ? Math.min(gasto, q.tempo) : gasto), caiu: false };
   t.respostas.push(registro);
   t.ordem = null;
 
   if (noResgate) {
     t.ravina.fila.push(t.ravina.fila.shift());
     t.ravina.acertos = res.certo ? t.ravina.acertos + 1 : 0; // precisam ser seguidos
-    if (t.ravina.acertos >= 3) { t.ravina = null; res.resgatado = true; }
+    if (t.ravina.acertos >= 3) { t.ravina = null; res.resgatado = true; t.resgates = (t.resgates || 0) + 1; }
   } else {
     t.indice++;
     let ganho = res.certo ? q.altitude : 0;
     // No Detetive, a altitude diminui conforme o pino se afasta do alvo.
     if (t.jogo === 'detetive' && res.distancia != null && !res.estourou && !r?.pulou)
       ganho = Math.round(q.altitude * Math.max(0, 1 - res.distancia / (2 * q.params.raioKm)));
+    // Combo: a partir do 3º acerto seguido, ganha altitude extra.
+    t.combo = res.certo ? (t.combo || 0) + 1 : 0;
+    t.maxCombo = Math.max(t.maxCombo || 0, t.combo);
+    res.combo = t.combo;
+    res.bonus = t.combo >= 3 ? 50 * Math.min(t.combo - 2, 4) : 0;
+    ganho += res.bonus;
     t.altitude += ganho; res.ganho = ganho;
     if (res.certo) { t.acertos++; t.seguidos = 0; t.quartzo += 5; }
     else { t.erros++; t.seguidos++; }
@@ -289,6 +332,9 @@ function estado(t) {
     barras: t.jogo === 'crisis' || q?.tipo === 'CRISIS_CARTA' ? t.barras : null,
     ponte: t.jogo === 'ponte' ? t.ponte : null,
     questao: publica(t),
+    combo: t.combo || 0, maxCombo: t.maxCombo || 0, avatar: t.avatar || null, fase: t.fase ?? null,
+    medalhas: t.fim ? t.medalhas || [] : [],
+    revisao: t.fim ? t.respostas.filter((r, i) => !r.certo && t.respostas.findIndex((x) => !x.certo && x.qid === r.qid) === i).map((r) => ({ enunciado: r.enunciado, tema: r.tema, gabarito: r.gabarito, explicacao: r.explicacao, figura: r.figura })) : [],
   };
 }
 
@@ -374,6 +420,31 @@ const exigir = (cond, msg, status = 400) => { if (!cond) throw new Erro(status, 
 const texto = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const proprio = (obj, k) => (Object.hasOwn(obj, k) ? obj[k] : undefined);
 
+// ---------- alpinista e medalhas ----------
+const AVATAR = { pele: 5, cabelo: 5, penteado: 4, jaqueta: 8, calca: 4, chapeu: 5, corChapeu: 8, mochila: 4, acessorio: 4 };
+const limparAvatar = (a) => Object.fromEntries(Object.entries(AVATAR).map(([k, n]) => { const v = Number(a?.[k]); return [k, Number.isInteger(v) && v >= 0 && v < n ? v : 0]; }));
+const sortearAvatar = () => Object.fromEntries(Object.entries(AVATAR).map(([k, n]) => [k, crypto.randomInt(n)]));
+const MEDALHAS = {
+  estreia: ['🥾', 'Primeiros Passos', 'Terminou uma expedição'],
+  perfeita: ['💯', 'Trilha Perfeita', 'Acertou tudo'],
+  combo: ['🔥', 'Em Chamas', '5 acertos seguidos'],
+  resgate: ['🪢', 'Mestre das Ravinas', 'Escapou de uma ravina'],
+  mira: ['🎯', 'Mira de Satélite', 'Pino a menos de 100 km'],
+  olho: ['👁️', 'Olho de Geógrafo', '3 paisagens certas'],
+  everest: ['👑', 'Lenda do Everest', '10.000 m acumulados'],
+};
+function medalhasDe(t) {
+  const feitas = t.respostas.filter((r) => !r.resgate);
+  if (!feitas.length) return [];
+  const m = ['estreia'];
+  if (t.questoes.length >= 3 && t.acertos === t.questoes.length) m.push('perfeita');
+  if ((t.maxCombo || 0) >= 5) m.push('combo');
+  if (t.resgates) m.push('resgate');
+  if (feitas.some((r) => r.certo && r.distancia != null && r.distancia <= 100)) m.push('mira');
+  if (feitas.filter((r) => r.certo && r.figura).length >= 3) m.push('olho');
+  return m;
+}
+
 // ---------- autenticação (JWT HS256 + scrypt) ----------
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const assinar = (s) => crypto.createHmac('sha256', SECRET).update(s).digest('base64url');
@@ -405,7 +476,7 @@ function limitar(chave, max) {
 const semana = () => { const d = new Date(Date.now() - 3 * 3600e3); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 const altSemana = (u) => (u.semana === semana() ? u.altSemana : 0);
 const liga = (m) => (m >= 10000 ? 'Everest' : m >= 5000 ? 'Cordilheira' : m >= 2000 ? 'Planalto' : 'Vale');
-const perfil = (u) => ({ id: u.id, nome: u.nome, email: u.email, papel: u.papel, nivel: u.nivel, escola: u.escola || '', series: u.series || [], avatar: u.avatar || null, quartzo: u.quartzo, altitude: u.altitude, altitudeSemana: altSemana(u), liga: liga(altSemana(u)), itens: u.itens, carimbos: u.carimbos });
+const perfil = (u) => ({ id: u.id, nome: u.nome, email: u.email, papel: u.papel, nivel: u.nivel, escola: u.escola || '', series: u.series || [], avatar: u.avatar ? limparAvatar(u.avatar) : null, trilha: u.trilha || {}, medalhas: u.medalhas || [], quartzo: u.quartzo, altitude: u.altitude, altitudeSemana: altSemana(u), liga: liga(altSemana(u)), itens: u.itens, carimbos: u.carimbos });
 
 function usuario(ctx, papel) {
   const u = ctx.auth?.uid && proprio(db.usuarios, ctx.auth.uid);
@@ -425,6 +496,7 @@ function codigoUnico(lista, campo) {
 const acharExp = (id) => oficiais.find((e) => e.id === id) || proprio(db.expedicoes, id);
 const resumoExp = (e) => ({ id: e.id, titulo: e.titulo, nivel: e.nivel, pasta: e.pasta, publica: e.publica, oficial: !!e.oficial, taxa: taxaMedia(e.id), total: e.questoes.length, temas: [...new Set(e.questoes.map((q) => q.tema))], bncc: [...new Set(e.questoes.map((q) => q.bncc))], tipos: [...new Set(e.questoes.map((q) => q.tipo))] });
 
+const FIGURAS = ['montanha', 'ilha', 'vulcao', 'duna', 'planalto', 'planicie', 'canion', 'falesia', 'meandro', 'delta', 'peninsula', 'arquipelago'];
 function validarQuestao(q) {
   const faixa = (v, a, b) => { const n = Number(v); exigir(v !== '' && v != null && n >= a && n <= b, `Valor fora da faixa (${a} a ${b}).`); return n; };
   const base = { id: crypto.randomUUID(), tipo: q.tipo, tema: texto(q.tema, 40) || 'Geral', bncc: texto(q.bncc, 20) || 'sem código', enunciado: texto(q.enunciado, 400), explicacao: texto(q.explicacao, 400), tempo: faixa(q.tempo ?? 30, 0, 600), altitude: faixa(q.altitude ?? 200, 50, 1000) };
@@ -434,6 +506,7 @@ function validarQuestao(q) {
     const alternativas = (Array.isArray(p.alternativas) ? p.alternativas : []).slice(0, 6).map((a) => texto(a));
     exigir(alternativas.length >= 2 && alternativas.every(Boolean), 'O quiz precisa de ao menos 2 alternativas preenchidas.');
     base.params = { alternativas, correta: faixa(p.correta, 0, alternativas.length - 1) };
+    if (FIGURAS.includes(p.figura)) base.params.figura = p.figura;
   } else if (q.tipo === 'PIN_MAPA') {
     base.params = { lat: faixa(p.lat, -90, 90), lng: faixa(p.lng, -180, 180), raioKm: faixa(p.raioKm, 10, 5000), dica: texto(p.dica) };
   } else if (q.tipo === 'BIOMA_SIM') {
@@ -492,7 +565,7 @@ function taxaMedia(expId) {
   return n ? Math.round((100 * c) / n) : null;
 }
 function ranking(s) {
-  const lista = participantes(s).map((t) => ({ nome: t.nome, equipe: t.equipe, altitude: t.altitude, acertos: t.acertos, erros: t.erros, quedas: t.quedas, respondidas: t.indice, fim: t.fim })).sort((a, b) => b.altitude - a.altitude);
+  const lista = participantes(s).map((t) => ({ chave: chaveDe(t), avatar: t.avatar || null, nome: t.nome, equipe: t.equipe, altitude: t.altitude, acertos: t.acertos, erros: t.erros, quedas: t.quedas, respondidas: t.indice, fim: t.fim })).sort((a, b) => b.altitude - a.altitude);
   let equipes = null;
   if (s.modo === 'EQUIPE') {
     const g = {};
@@ -507,7 +580,7 @@ function relatorio(s) {
   for (const t of participantes(s)) for (const r of t.respostas) {
     if (r.resgate) continue;
     total++; if (r.certo) certas++;
-    for (const [obj, k, base] of [[mapa, r.bncc, { bncc: r.bncc, tema: r.tema }], [questoes, r.qid, { enunciado: r.enunciado }]]) {
+    for (const [obj, k, base] of [[mapa, r.bncc, { bncc: r.bncc, tema: r.tema }], [questoes, r.qid, { enunciado: r.enunciado, gabarito: r.gabarito, explicacao: r.explicacao }]]) {
       obj[k] ||= { ...base, total: 0, erros: 0 }; obj[k].total++; if (!r.certo) obj[k].erros++;
     }
   }
@@ -525,8 +598,12 @@ function minhaSessao(ctx) {
 function premiar(t) {
   if (t.premiada || !t.fim) return;
   t.premiada = true;
+  t.medalhas = medalhasDe(t);
   const u = t.alunoId && proprio(db.usuarios, t.alunoId);
   if (!u) return;
+  u.medalhas = [...new Set([...(u.medalhas || []), ...t.medalhas])];
+  if (u.altitude + t.altitude >= 10000 && !u.medalhas.includes('everest')) { u.medalhas.push('everest'); t.medalhas.push('everest'); }
+  if (t.jogo === 'trilha' && t.acertos >= Math.ceil(t.questoes.length * 0.6)) { u.trilha ||= {}; u.trilha[t.nivel] = Math.max(u.trilha[t.nivel] || 0, t.fase + 1); }
   if (t.sessaoId && Object.values(db.tentativas).some((x) => x !== t && x.sessaoId === t.sessaoId && x.alunoId === t.alunoId && x.premiada)) { t.quartzo = 0; return; }
   u.altSemana = altSemana(u) + t.altitude; u.semana = semana();
   u.altitude += t.altitude; u.quartzo += t.quartzo;
@@ -549,15 +626,37 @@ function estadoDe(t) {
   const status = s ? infoSessao(s).status : null;
   if (s && status !== 'EM_ANDAMENTO') {
     if (status === 'FINALIZADA' && !t.fim) { t.fim = true; premiar(t); salvar(); }
-    if (status === 'AGUARDANDO') return { id: t.id, aguardando: true, equipe: t.equipe, nome: t.nome };
+    if (status === 'AGUARDANDO') return { id: t.id, aguardando: true, equipe: t.equipe, nome: t.nome, avatar: t.avatar || null, pin: s.pin, modo: s.modo };
   }
-  return { ...jogo.estado(t), equipe: t.equipe, sessao: status };
+  let rival = null;
+  if (s?.modo === 'DUELO') {
+    const r = todas(s).find((x) => x.id !== t.id);
+    if (r) rival = { nome: r.nome, avatar: r.avatar || null, altitude: r.altitude, respondidas: r.indice, fim: r.fim };
+  }
+  return { ...jogo.estado(t), equipe: t.equipe, sessao: status, modo: s ? s.modo : null, rival };
 }
 
 // Remove partidas avulsas antigas para o armazenamento não crescer sem limite.
 function limpar() {
   const limite = Date.now() - 86400e3;
+  for (const s of Object.values(db.sessoes)) if (s.modo === 'DUELO' && s.criada < limite) { for (const t of todas(s)) delete db.tentativas[t.id]; delete db.sessoes[s.id]; }
   for (const t of Object.values(db.tentativas)) if (!t.sessaoId && t.criada < limite) delete db.tentativas[t.id];
+}
+
+// ---------- lobby (posições ficam só na memória: não gastam o banco) ----------
+const chaveDe = (t) => crypto.createHash('sha256').update(t.id).digest('hex').slice(0, 12);
+const presencas = new Map();
+function lugar(t) {
+  let p = presencas.get(t.id);
+  if (!p) { p = { x: 10 + crypto.randomInt(80), y: 55 + crypto.randomInt(35), gesto: null, gestoAte: 0, visto: 0 }; presencas.set(t.id, p); }
+  return p;
+}
+function lobbyDe(s, eu) {
+  const agora = Date.now();
+  return {
+    status: infoSessao(s).status,
+    jogadores: participantes(s).map((t) => { const p = lugar(t); return { chave: chaveDe(t), nome: t.nome, avatar: t.avatar || null, x: p.x, y: p.y, gesto: p.gestoAte > agora ? p.gesto : null, online: agora - p.visto < 7000, eu: t === eu }; }),
+  };
 }
 
 // ---------- rotas ----------
@@ -572,7 +671,7 @@ rota('POST', '/api/oauth/sessao', (c) => {
   return { token: tokenDe(db.usuarios[d.uid]), usuario: perfil(db.usuarios[d.uid]) };
 });
 rota('GET', '/api/saude', () => ({ ok: true }));
-rota('GET', '/api/meta', () => ({ niveis: NIVEIS, jogos: JOGOS, google: google.ativo(), persistente: remoto, modelos: Object.values(banco).flat().filter((q) => q.tipo === 'CRISIS_CARTA' || q.tipo === 'ROTA').map((q) => ({ id: q.id, tipo: q.tipo, enunciado: q.enunciado })) }));
+rota('GET', '/api/meta', () => ({ niveis: NIVEIS, jogos: JOGOS, google: google.ativo(), persistente: remoto, medalhas: MEDALHAS, fases: FASES.map(({ nome, icone }) => ({ nome, icone })), modelos: Object.values(banco).flat().filter((q) => q.tipo === 'CRISIS_CARTA' || q.tipo === 'ROTA').map((q) => ({ id: q.id, tipo: q.tipo, enunciado: q.enunciado })) }));
 
 rota('POST', '/api/cadastro', async (c) => {
   limitar('cad:' + c.ip, 40);
@@ -605,7 +704,7 @@ rota('POST', '/api/onboarding', (c) => {
   exigir(b.papel === 'PROFESSOR' || b.papel === 'ALUNO', 'Escolha seu papel.');
   u.papel = b.papel;
   if (u.papel === 'PROFESSOR') { u.escola = texto(b.escola, 100); u.series = (Array.isArray(b.series) ? b.series : []).slice(0, 12).map((x) => texto(x, 12)); }
-  else { u.nivel = Object.hasOwn(NIVEIS, b.nivel) ? b.nivel : 'f2'; const a = b.avatar || {}; u.avatar = { cor: texto(a.cor, 10), roupa: texto(a.roupa, 8), mochila: texto(a.mochila, 8) }; }
+  else { u.nivel = Object.hasOwn(NIVEIS, b.nivel) ? b.nivel : 'f2'; const a = b.avatar || {}; u.avatar = limparAvatar(a); }
   salvar(); return perfil(u);
 });
 
@@ -649,6 +748,56 @@ rota('POST', `/api/sessoes/${ID}/revisao`, (c) => {
   db.expedicoes[e.id] = e; salvar(); return resumoExp(e);
 });
 
+rota('GET', `/api/sessoes/${ID}/lobby`, (c) => lobbyDe(minhaSessao(c)));
+rota('DELETE', `/api/sessoes/${ID}/jogadores/${ID}`, (c) => {
+  const s = minhaSessao(c); exigir(s.status === 'AGUARDANDO', 'Só dá para remover antes de iniciar.');
+  for (const t of todas(s)) if (chaveDe(t) === c.p[1]) { delete db.tentativas[t.id]; presencas.delete(t.id); }
+  salvar(); return { ok: true };
+});
+rota('POST', `/api/partidas/${ID}/lobby`, (c) => {
+  const t = minhaTentativa(c); const s = t.sessaoId && proprio(db.sessoes, t.sessaoId);
+  exigir(s, 'Esta partida não tem sala.', 404);
+  const p = lugar(t), n = (v, a, b, atual) => (Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : atual);
+  p.x = n(c.body.x, 3, 97, p.x); p.y = n(c.body.y, 48, 96, p.y); p.visto = Date.now();
+  if (Number.isInteger(c.body.gesto) && c.body.gesto >= 0 && c.body.gesto < 6) { p.gesto = c.body.gesto; p.gestoAte = Date.now() + 3000; }
+  return lobbyDe(s, t);
+});
+rota('POST', `/api/partidas/${ID}/avatar`, (c) => {
+  const t = minhaTentativa(c); t.avatar = limparAvatar(c.body.avatar);
+  const u = t.alunoId && proprio(db.usuarios, t.alunoId); if (u) u.avatar = t.avatar;
+  salvar(); return { avatar: t.avatar };
+});
+rota('GET', `/api/partidas/${ID}/podio`, (c) => {
+  const t = minhaTentativa(c); const s = t.sessaoId && proprio(db.sessoes, t.sessaoId);
+  exigir(s, 'Esta partida não tem sala.', 404);
+  const finalizada = infoSessao(s).status === 'FINALIZADA';
+  const r = ranking(s);
+  return { finalizada, modo: s.modo, total: r.lista.length, posicao: r.lista.findIndex((x) => x.chave === chaveDe(t)) + 1, equipe: t.equipe,
+    top: finalizada ? r.lista.slice(0, 3).map((x) => ({ nome: x.nome, altitude: x.altitude, avatar: x.avatar, eu: x.chave === chaveDe(t) })) : [],
+    equipes: finalizada && r.equipes ? r.equipes.slice(0, 3) : null };
+});
+
+rota('POST', '/api/avatar', (c) => { const u = usuario(c, 'ALUNO'); u.avatar = limparAvatar(c.body.avatar); salvar(); return perfil(u); });
+rota('POST', '/api/duelos', (c) => {
+  const u = usuario(c, 'ALUNO'); const nivel = c.body.nivel;
+  exigir(Object.hasOwn(NIVEIS, nivel), 'Nível inválido.'); limitar('duelo:' + u.id, 10); limpar();
+  const q = jogo.embaralhar(banco[nivel].filter((x) => x.tipo === 'QUIZ' || x.tipo === 'PIN_MAPA')).slice(0, 7);
+  const s = { id: crypto.randomUUID(), pin: codigoUnico(db.sessoes, 'pin'), professorId: null, expedicaoId: null, turmaId: null, maxTentativas: 1, titulo: 'Duelo 1v1', nivel, questoes: q, modo: 'DUELO', expira: null, status: 'AGUARDANDO', criada: Date.now() };
+  const t = jogo.novaTentativa('duelo', nivel, q, { sessaoId: s.id, alunoId: u.id, nome: u.nome.slice(0, 30), equipe: null, avatar: u.avatar ? limparAvatar(u.avatar) : sortearAvatar() });
+  db.sessoes[s.id] = s; db.tentativas[t.id] = t; salvar();
+  return { id: t.id, pin: s.pin };
+});
+rota('POST', '/api/trilha', (c) => {
+  const u = usuario(c, 'ALUNO'); const { nivel } = c.body; const fase = Number(c.body.fase);
+  exigir(Object.hasOwn(NIVEIS, nivel) && Number.isInteger(fase) && FASES[fase], 'Fase inválida.');
+  exigir(fase <= (u.trilha?.[nivel] || 0), 'Essa fase ainda está trancada.', 403);
+  limpar();
+  const q = jogo.embaralhar(banco[nivel].filter(FASES[fase].filtro)).slice(0, fase === 5 ? 6 : 4);
+  if (fase === 5) q[q.length - 1] = { ...q[q.length - 1], chefe: true, altitude: q[q.length - 1].altitude * 2 };
+  const t = jogo.novaTentativa('trilha', nivel, q, { alunoId: u.id, nome: u.nome, fase, avatar: u.avatar ? limparAvatar(u.avatar) : null });
+  db.tentativas[t.id] = t; salvar(); return { id: t.id };
+});
+
 rota('POST', '/api/entrar', (c) => {
   limitar('pin:' + c.ip, 200); // uma sala inteira costuma sair pelo mesmo IP
   const pin = String(c.body.pin || '').replace(/\D/g, '');
@@ -666,28 +815,31 @@ rota('POST', '/api/entrar', (c) => {
     if (aberta) return { id: aberta.id };
     if (minhas.length >= (s.maxTentativas || 1)) return { id: minhas.at(-1).id };
   }
-  exigir(lista.length < 100, 'A sala está cheia.');
+  exigir(lista.length < (s.modo === 'DUELO' ? 2 : 100), s.modo === 'DUELO' ? 'Esse duelo já tem dois alpinistas.' : 'A sala está cheia.');
   exigir(!lista.some((t) => (!u || t.alunoId !== u.id) && t.nome.toLowerCase() === nome.toLowerCase()), 'Já tem alguém com esse nome na sala.');
-  const t = jogo.novaTentativa('escalada', s.nivel, s.questoes, { sessaoId: s.id, alunoId: u ? u.id : null, nome, equipe: null });
+  const t = jogo.novaTentativa(s.modo === 'DUELO' ? 'duelo' : 'escalada', s.nivel, s.questoes, { sessaoId: s.id, alunoId: u ? u.id : null, nome, equipe: null, avatar: u?.avatar ? limparAvatar(u.avatar) : sortearAvatar() });
   if (s.modo === 'EQUIPE' && s.status === 'EM_ANDAMENTO') {
     const n = {}; lista.forEach((x) => (n[x.equipe] = (n[x.equipe] || 0) + 1));
     const vaga = Object.entries(n).sort((a, b) => a[1] - b[1])[0];
     t.equipe = vaga && vaga[1] < 4 ? Number(vaga[0]) : Object.keys(n).length + 1;
   }
-  db.tentativas[t.id] = t; salvar();
+  db.tentativas[t.id] = t;
+  // O duelo começa sozinho quando o segundo chega (com 4 s para a contagem aparecer).
+  if (s.modo === 'DUELO' && participantes(s).length === 2) { s.status = 'EM_ANDAMENTO'; todas(s).forEach((x) => (x.inicio = null)); }
+  salvar();
   return { id: t.id, token: u ? null : criarToken({ tid: t.id }) };
 });
 rota('POST', '/api/partidas', (c) => {
   const u = usuario(c); const { jogo: j, nivel } = c.body;
   exigir(Object.hasOwn(JOGOS, j) && Object.hasOwn(NIVEIS, nivel), 'Jogo ou nível inválido.');
   limpar();
-  let q = jogo.embaralhar(banco[nivel].filter((x) => JOGOS[j].tipos.includes(x.tipo)));
+  let q = jogo.embaralhar(banco[nivel].filter((x) => JOGOS[j].tipos.includes(x.tipo) && (!JOGOS[j].figuras || x.params.figura)));
   if (j === 'escalada') {
     q = q.slice(0, 9);
     const ultimo = q.length - 1;
     q[ultimo] = { ...q[ultimo], chefe: true, altitude: q[ultimo].altitude * 2 }; // Pico Chefe
   }
-  const t = jogo.novaTentativa(j, nivel, q, { alunoId: u.id, nome: u.nome });
+  const t = jogo.novaTentativa(j, nivel, q, { alunoId: u.id, nome: u.nome, avatar: u.avatar ? limparAvatar(u.avatar) : null });
   db.tentativas[t.id] = t; salvar(); return { id: t.id };
 });
 rota('GET', `/api/partidas/${ID}`, (c) => estadoDe(minhaTentativa(c)));
@@ -698,7 +850,10 @@ rota('POST', `/api/partidas/${ID}/responder`, (c) => {
   // impede que um clique duplo responda a questão seguinte
   exigir(c.body.passo === t.respostas.length, 'Essa questão já foi respondida.', 409);
   const resultado = jogo.responder(t, c.body.resposta);
-  premiar(t); salvar();
+  premiar(t);
+  const s = t.sessaoId && proprio(db.sessoes, t.sessaoId);
+  if (s?.modo === 'DUELO' && todas(s).every((x) => x.fim)) s.status = 'FINALIZADA';
+  salvar();
   return { resultado };
 });
 

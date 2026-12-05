@@ -48,7 +48,39 @@ label{display:block;font-weight:600;margin:10px 0 4px}label.linha{font-weight:40
 .fichas{display:flex;gap:8px;flex-wrap:wrap}.fichas span{background:#eef2ff;border-radius:99px;padding:6px 14px;font-weight:600}
 .tabela{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--curva)}
 #aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:10px;display:none;max-width:90vw;z-index:2000}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.boneco{display:inline-block;line-height:0;vertical-align:middle}
+.editor{display:grid;gap:16px;grid-template-columns:150px 1fr}.previa{text-align:center;background:linear-gradient(#bae6fd 65%,#65a30d 65%);border-radius:14px;padding:10px;margin-bottom:8px}
+.pecas{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.peca .linha{gap:6px}.valor{min-width:100px;text-align:center}
+.cor{width:28px;height:28px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer}.cor.sel{border:3px solid var(--tinta);transform:scale(1.15)}
+.seta{border:0;background:#eef2ff;color:var(--azul);border-radius:8px;padding:5px 10px;cursor:pointer}
+@media(max-width:520px){.editor{grid-template-columns:1fr}}
+.campo{position:relative;height:min(62vh,460px);min-height:320px;overflow:hidden;border-radius:14px;margin:8px 0;touch-action:manipulation;cursor:pointer;user-select:none}
+.fundo svg{position:absolute;inset:0;width:100%;height:100%}
+.objeto{position:absolute;transform:translate(-50%,-80%);font-size:2.2rem;pointer-events:none}
+.jogador{position:absolute;transform:translate(-50%,-90%);display:flex;flex-direction:column;align-items:center;transition:left .9s linear,top .9s linear;line-height:1.2}
+.jogador.eu{transition:none}.jogador.removivel{cursor:pointer}.jogador.andando .corpo{animation:passo .35s infinite alternate}
+@keyframes passo{from{transform:rotate(-6deg)}to{transform:translateY(-4px) rotate(6deg)}}
+.nome{background:#0f172acc;color:#fff;border-radius:99px;padding:0 8px;font-size:.75rem;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}.eu .nome{background:#b45309}
+.balao{background:#fff;border-radius:12px;padding:0 6px;font-size:1.3rem;box-shadow:0 1px 5px #0004}
+.gestos button{font-size:1.5rem;background:#fff;border:1px solid var(--curva);border-radius:12px;padding:4px 10px;cursor:pointer}
+.confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1900}.confete i{position:absolute;top:-20px;width:9px;height:15px;animation:chover linear forwards}
+@keyframes chover{to{transform:translateY(110vh) rotate(900deg)}}
+.podio{display:flex;justify-content:center;align-items:flex-end;gap:10px;text-align:center;margin:12px 0}
+.lugar{display:flex;flex-direction:column;align-items:center;flex:1;max-width:200px;min-width:0;overflow-wrap:anywhere;animation:subir .6s backwards}
+.degrau{width:100%;background:var(--azul);border-radius:10px 10px 0 0;font-size:2.2rem;display:flex;align-items:center;justify-content:center;height:70px}
+.l0{animation-delay:1s}.l0 .degrau{height:120px;background:#ca8a04}.l1{animation-delay:.5s}.l1 .degrau{height:92px;background:#64748b}.l2 .degrau{background:#92400e}
+@keyframes subir{from{transform:translateY(60px);opacity:0}}
+.paisagem{display:block;max-width:520px;margin:0 auto 12px}.paisagem svg{display:block;width:100%;border-radius:12px}.mini{max-width:200px;margin:0}
+.qr{display:block;width:min(100%,260px)}.qr svg{display:block;width:100%;border-radius:8px}
+.entrada{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center;text-align:center}
+.combo{background:#ea580c;color:#fff}
+.alpinista .boneco svg{width:34px;height:45px}
+.trilha{display:flex;flex-direction:column-reverse;gap:0;max-width:520px;margin:auto}
+.fase{display:flex;gap:12px;align-items:center;position:relative;padding:12px;margin-bottom:26px;background:#fff;border:2px solid var(--curva);border-radius:16px;width:82%}
+.fase:nth-child(even){align-self:flex-end}.fase:not(:last-child)::after{content:'';position:absolute;top:-28px;left:50%;height:28px;border-left:4px dashed var(--terra)}
+.fase.feita{border-color:var(--verde);background:#ecfdf5}.fase.atual{border-color:var(--terra);box-shadow:0 0 0 4px #fde68a}.fase.trancada{opacity:.55}.fase .icone{font-size:2rem}.fase>div{flex:1}
+body.telao header,body.telao .abas,body.telao .fora-telao{display:none!important}body.telao main{max-width:none;font-size:1.35rem}body.telao .codigo{font-size:clamp(4rem,13vw,10rem)}body.telao .qr{width:min(40vw,380px)}body.telao .campo{height:55vh;max-height:none}body.telao table{font-size:1.5rem}
+@media(prefers-reduced-motion:reduce){.confete{display:none}*{animation:none!important;transition:none!important}}
 @media print{header,.abas,.btn,#aviso{display:none!important}}
 </style>
 </head>
@@ -173,6 +205,280 @@ function gerarXlsx(linhas) {
   return new Blob([...partes, ...indice, bloco([0x06054b50, 4], [0, 2], [0, 2], [q, 2], [q, 2], [tam, 4], [pos, 4], [0, 2])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
+/* ===== alpinista (bonequinho) ===== */
+const PECAS = {
+  pele: ['#ffe0c2', '#f1c27d', '#c68642', '#8d5524', '#5c3317'],
+  cabelo: ['#1f1a17', '#6b4423', '#e0b050', '#b5441f', '#7c3aed'],
+  penteado: ['Curto', 'Comprido', 'Black power', 'Careca'],
+  jaqueta: ['#d97706', '#dc2626', '#2563eb', '#059669', '#7c3aed', '#db2777', '#0f172a', '#eab308'],
+  calca: ['#334155', '#78350f', '#1d4ed8', '#365314'],
+  chapeu: ['Nenhum', 'Capacete', 'Gorro', 'Boné', 'Explorador'],
+  corChapeu: ['#facc15', '#ef4444', '#3b82f6', '#10b981', '#a855f7', '#f97316', '#f8fafc', '#92400e'],
+  mochila: ['Nenhuma', 'Pequena', 'Cargueira', 'Com mapa'],
+  acessorio: ['Nenhum', 'Óculos', 'Cachecol', 'Óculos de neve'],
+};
+const ROTULOS = { pele: 'Pele', penteado: 'Penteado', cabelo: 'Cor do cabelo', jaqueta: 'Jaqueta', calca: 'Calça', chapeu: 'Na cabeça', corChapeu: 'Cor do chapéu', mochila: 'Mochila', acessorio: 'Acessório' };
+const avatarPadrao = (a) => Object.fromEntries(Object.entries(PECAS).map(([k, l]) => [k, Number.isInteger(a?.[k]) && a[k] >= 0 && a[k] < l.length ? a[k] : 0]));
+const avatarAleatorio = () => Object.fromEntries(Object.entries(PECAS).map(([k, l]) => [k, Math.floor(Math.random() * l.length)]));
+
+// O SVG é montado só com valores das tabelas acima (nunca com texto de usuário).
+function svg(codigo, props) {
+  const n = el('span', props || {});
+  n.innerHTML = codigo;
+  return n;
+}
+function bonequinho(avatar, largura = 60, itens = []) {
+  const a = avatarPadrao(avatar), pele = PECAS.pele[a.pele], cab = PECAS.cabelo[a.cabelo], jaq = PECAS.jaqueta[a.jaqueta], cal = PECAS.calca[a.calca], cc = PECAS.corChapeu[a.corChapeu];
+  const t = 'stroke="#0f172a" stroke-width="1.2"';
+  const mochila = ['', `<rect x="11" y="39" width="12" height="18" rx="5" fill="#16a34a" ${t}/>`,
+    `<rect x="8" y="36" width="17" height="26" rx="6" fill="#b45309" ${t}/><rect x="7" y="31" width="19" height="7" rx="3.5" fill="#0ea5e9" ${t}/>`,
+    `<rect x="10" y="38" width="14" height="21" rx="5" fill="#854d0e" ${t}/><path d="M9 42 3 22l6-2 6 20z" fill="#fde68a" ${t}/>`][a.mochila];
+  const atras = ['', `<path d="M15 22c0-22 30-22 30 0v17c-5 3-25 3-30 0z" fill="${cab}" ${t}/>`, `<circle cx="30" cy="20" r="19" fill="${cab}" ${t}/>`, ''][a.penteado];
+  const frente = a.penteado === 3 ? '' : `<path d="M17 22c0-17 26-17 26 0-5-1-8-4-10-7-3 4-9 7-16 7z" fill="${cab}"/>`;
+  const chapeu = ['', `<path d="M15 19c0-20 30-20 30 0z" fill="${cc}" ${t}/><rect x="13" y="17" width="34" height="4" rx="2" fill="${cc}" ${t}/><circle cx="30" cy="10" r="3" fill="#fff" ${t}/>`,
+    `<path d="M16 18c0-19 28-19 28 0z" fill="${cc}" ${t}/><rect x="15" y="15" width="30" height="6" rx="3" fill="${cc}" ${t}/><circle cx="30" cy="3.5" r="4" fill="#fff" ${t}/>`,
+    `<path d="M17 18c0-17 26-17 26 0z" fill="${cc}" ${t}/><rect x="30" y="15" width="22" height="4" rx="2" fill="${cc}" ${t}/>`,
+    `<ellipse cx="30" cy="16" rx="21" ry="4.5" fill="${cc}" ${t}/><path d="M19 16c0-18 22-18 22 0z" fill="${cc}" ${t}/><rect x="19.5" y="11" width="21" height="3.5" fill="#0f172a"/>`][a.chapeu];
+  const acess = ['', `<g fill="none" ${t}><circle cx="24" cy="24" r="4.5"/><circle cx="36" cy="24" r="4.5"/><path d="M28.5 24h3"/></g>`,
+    `<path d="M19 35h22v5H19zM33 38h6v13h-6z" fill="#ef4444" ${t}/>`, `<rect x="17" y="20" width="26" height="8" rx="4" fill="#0ea5e9" ${t}/><path d="M20 22h7" stroke="#fff" stroke-width="2"/>`][a.acessorio];
+  const bota = itens.includes('botas') ? '#38bdf8' : '#422006';
+  const extras = (itens.includes('picareta') ? `<path d="M48 62V34M40 37q8-8 17 0" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>` : '')
+    + (itens.includes('bussola') ? `<circle cx="36" cy="47" r="4" fill="#fff" ${t}/><path d="m36 44 1.5 3-1.5 3-1.5-3z" fill="#dc2626"/>` : '')
+    + (itens.includes('drone') ? `<g transform="translate(46 4)"><rect x="2" y="3" width="9" height="5" rx="2" fill="#64748b" ${t}/><path d="M-2 2h7M8 2h7" ${t}/></g>` : '');
+  return svg(`<svg viewBox="0 0 60 80" width="${largura}" height="${largura * 4 / 3}" aria-hidden="true">${mochila}${atras}
+<rect x="21" y="55" width="8" height="19" fill="${cal}" ${t}/><rect x="31" y="55" width="8" height="19" fill="${cal}" ${t}/>
+<rect x="18" y="71" width="12" height="7" rx="3" fill="${bota}" ${t}/><rect x="30" y="71" width="12" height="7" rx="3" fill="${bota}" ${t}/>
+<path d="M20 40 12 53l5 4 8-11zM40 40l8 13-5 4-8-11z" fill="${jaq}" ${t}/><circle cx="14.5" cy="56" r="3.5" fill="${pele}" ${t}/><circle cx="45.5" cy="56" r="3.5" fill="${pele}" ${t}/>
+<rect x="19" y="35" width="22" height="23" rx="7" fill="${jaq}" ${t}/><path d="M30 38v19" stroke="#0f172a" stroke-width="1"/>
+<circle cx="30" cy="23" r="13.5" fill="${pele}" ${t}/>${frente}
+<circle cx="25" cy="24" r="1.8" fill="#0f172a"/><circle cx="35" cy="24" r="1.8" fill="#0f172a"/><path d="M26 30q4 3.5 8 0" fill="none" ${t} stroke-linecap="round"/>
+${acess}${chapeu}${extras}</svg>`, { class: 'boneco' });
+}
+
+function editorAvatar(inicial, aoMudar, itens = []) {
+  const a = avatarPadrao(inicial);
+  const previa = el('div', { class: 'previa' });
+  const linhas = el('div', { class: 'pecas' });
+  const pintar = () => {
+    previa.replaceChildren(bonequinho(a, 110, itens));
+    linhas.replaceChildren(...Object.entries(ROTULOS).map(([k, nome]) => {
+      const lista = PECAS[k], cor = String(lista[0]).startsWith('#');
+      const mudar = (v) => { a[k] = (v + lista.length) % lista.length; Som.tocar('clique'); pintar(); aoMudar?.({ ...a }); };
+      return el('div', { class: 'peca' }, el('strong', {}, nome),
+        cor ? el('div', { class: 'linha' }, lista.map((c, i) => el('button', { type: 'button', class: 'cor' + (a[k] === i ? ' sel' : ''), style: 'background:' + c, 'aria-label': `${nome} ${i + 1}`, onclick: () => mudar(i) })))
+          : el('div', { class: 'linha' }, el('button', { type: 'button', class: 'seta', 'aria-label': nome + ' anterior', onclick: () => mudar(a[k] - 1) }, '◀'), el('span', { class: 'valor' }, lista[a[k]]), el('button', { type: 'button', class: 'seta', 'aria-label': 'Próximo ' + nome, onclick: () => mudar(a[k] + 1) }, '▶')));
+    }));
+  };
+  pintar();
+  const sorte = el('button', { type: 'button', class: 'btn claro', onclick: () => { Object.assign(a, avatarAleatorio()); pintar(); aoMudar?.({ ...a }); } }, '🎲 Sortear');
+  return { no: el('div', { class: 'editor' }, el('div', {}, previa, sorte), linhas), ler: () => ({ ...a }) };
+}
+
+/* ===== sons e confete ===== */
+const Som = {
+  mudo: guardar.ler('mudo') === '1', ctx: null,
+  nota(freq, inicio, dur, tipo = 'triangle', vol = 0.12) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + inicio;
+    o.type = tipo; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+  },
+  tocar(nome) {
+    if (this.mudo) return;
+    try {
+      this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const n = (...a) => this.nota(...a);
+      if (nome === 'acerto') { n(523, 0, .12); n(659, .09, .12); n(784, .18, .22); }
+      else if (nome === 'erro') { n(220, 0, .18, 'sawtooth', .08); n(155, .15, .35, 'sawtooth', .08); }
+      else if (nome === 'combo') { [659, 784, 988, 1319].forEach((f, i) => n(f, i * .07, .15, 'square', .06)); }
+      else if (nome === 'tique') n(880, 0, .05, 'square', .04);
+      else if (nome === 'clique') n(440, 0, .05, 'triangle', .05);
+      else if (nome === 'entrou') { n(587, 0, .08); n(880, .07, .14); }
+      else if (nome === 'vitoria') { [523, 523, 523, 698, 880, 784, 880, 1047].forEach((f, i) => n(f, i * .13, i === 7 ? .6 : .14, 'square', .07)); }
+    } catch { /* sem áudio neste aparelho */ }
+  },
+};
+function confete(qtd = 110) {
+  const caixa = el('div', { class: 'confete', 'aria-hidden': 'true' }, Array.from({ length: qtd }, () => el('i', { style: `left:${Math.random() * 100}%;background:${PECAS.jaqueta[Math.floor(Math.random() * 8)]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.4 + Math.random() * 2}s` })));
+  document.body.append(caixa); setTimeout(() => caixa.remove(), 6500);
+}
+function podio(top, equipes) {
+  const lista = equipes ? equipes.map((e) => ({ nome: 'Cordada ' + e.equipe, altitude: e.altitude, membros: e.membros.join(', ') })) : top;
+  const ordem = [1, 0, 2].filter((i) => lista[i]);
+  return el('div', { class: 'podio' }, ordem.map((i) => el('div', { class: 'lugar l' + i },
+    !equipes && bonequinho(lista[i].avatar, i ? 56 : 74), el('strong', {}, lista[i].nome + (lista[i].eu ? ' (você)' : '')), lista[i].membros && el('span', { class: 'pequeno' }, lista[i].membros),
+    el('span', {}, lista[i].altitude + ' m'), el('div', { class: 'degrau' }, ['🥇', '🥈', '🥉'][i]))));
+}
+
+/* ===== paisagens (ilustrações próprias) ===== */
+function paisagemSvg(chave) {
+  const ceu = '<rect width="400" height="220" fill="#bae6fd"/><circle cx="345" cy="42" r="20" fill="#fde047"/>';
+  const mar = (y) => `<rect y="${y}" width="400" height="${220 - y}" fill="#0284c7"/><path d="M20 ${y + 20}q10-6 20 0t20 0M250 ${y + 34}q10-6 20 0t20 0M120 ${y + 44}q10-6 20 0t20 0" fill="none" stroke="#e0f2fe" stroke-width="2"/>`;
+  const chao = (y, c = '#65a30d') => `<rect y="${y}" width="400" height="${220 - y}" fill="${c}"/>`;
+  const arvore = (x, y) => `<path d="M${x} ${y}v-9" stroke="#713f12" stroke-width="3"/><circle cx="${x}" cy="${y - 13}" r="7" fill="#166534"/>`;
+  const alto = (fundo, formas) => `<rect width="400" height="220" fill="${fundo}"/>${formas}`;
+  const D = {
+    montanha: ceu + '<path d="M40 180 200 25 360 180z" fill="#64748b"/><path d="M165 59 200 25l36 35-17-7-16 14-17-16z" fill="#fff"/><path d="M0 180 80 100l80 80z" fill="#94a3b8"/>' + chao(176) + arvore(50, 196) + arvore(340, 202),
+    ilha: ceu + mar(110) + '<ellipse cx="200" cy="155" rx="110" ry="26" fill="#fde68a"/><ellipse cx="200" cy="146" rx="75" ry="18" fill="#65a30d"/>' + arvore(175, 146) + arvore(215, 141) + arvore(245, 150),
+    vulcao: ceu + '<path d="M60 185 165 70h70l105 115z" fill="#57534e"/><path d="M165 70h70l-12 20-8-6-9 52-12-48-15 4z" fill="#ea580c"/><g fill="#9ca3af"><circle cx="195" cy="48" r="18"/><circle cx="222" cy="32" r="22"/><circle cx="250" cy="20" r="17"/></g>' + chao(180),
+    duna: ceu + '<path d="M0 150q90-90 190-5 80-70 210-15v90H0z" fill="#fbbf24"/><path d="M0 190q130-90 250-10 70-40 150-15v55H0z" fill="#f59e0b"/><path d="M95 106q35 5 95 39-50 0-80 25 15-35-15-64z" fill="#d97706"/>',
+    planalto: ceu + '<path d="M45 180 75 95l25-12h195l30 14 30 83z" fill="#b45309"/><path d="M75 95l25-12h195l30 14z" fill="#65a30d"/><path d="M95 120v45M140 105v60M260 112v55M300 125v42" stroke="#7c2d12" stroke-width="3"/>' + chao(176, '#a3b86c'),
+    planicie: ceu + chao(112, '#84cc16') + '<path d="M0 150h400" stroke="#65a30d" stroke-width="3"/><path d="M170 112q60 30 0 55t30 53h55q-80-30-15-55t-55-53z" fill="#38bdf8"/>' + arvore(60, 150) + arvore(85, 175) + arvore(320, 140) + arvore(345, 190),
+    canion: ceu + '<path d="M0 75h130l15 35-5 20 28 45-8 45H0z" fill="#c2410c"/><path d="M400 75H265l-18 40 8 22-26 42 6 41h165z" fill="#ea580c"/><path d="M168 220q30-30 22-45h16q-5 20 29 45z" fill="#0284c7"/><path d="M0 105h135M0 140h145M262 105h138M245 150h155" stroke="#7c2d12" stroke-width="3"/>',
+    falesia: ceu + mar(135) + '<path d="M0 62h170l18 30-10 28 20 32-12 68H0z" fill="#b45309"/><path d="M0 62h170l8 13H0z" fill="#65a30d"/><path d="M5 105h175M5 150h185" stroke="#7c2d12" stroke-width="3"/><path d="M190 155q18-22 28 0t30 3" fill="none" stroke="#fff" stroke-width="5"/>' + arvore(55, 62),
+    meandro: alto('#84cc16', '<path d="M-10 45C140 0 140 120 60 120s-40 90 70 60 40-150 140-140 0 120 60 130 40-40 90-60" fill="none" stroke="#fde68a" stroke-width="30"/><path d="M-10 45C140 0 140 120 60 120s-40 90 70 60 40-150 140-140 0 120 60 130 40-40 90-60" fill="none" stroke="#0284c7" stroke-width="18"/>' + arvore(210, 190) + arvore(35, 190) + arvore(330, 70)),
+    delta: alto('#0284c7', '<path d="M0 0h400v70L315 105 200 200 85 105 0 70z" fill="#84cc16"/><path d="M200 0v70M200 70 112 135M200 70l-25 108M200 70l35 105M200 70l92 58" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round"/>'),
+    peninsula: alto('#0284c7', '<path d="M0 0h110q-20 70 35 78t90 5q110 5 100 65t-100 40q-70-15-80-60t-65-20q-30 40-20 112H0z" fill="#84cc16" stroke="#fde68a" stroke-width="6"/>' + arvore(260, 140) + arvore(50, 90)),
+    arquipelago: alto('#0284c7', [[80, 65, 42, 26], [180, 105, 30, 20], [265, 75, 22, 16], [290, 155, 46, 28], [130, 168, 24, 14], [345, 70, 12, 9]].map(([x, y, a, b]) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#84cc16" stroke="#fde68a" stroke-width="6"/>`).join('')),
+  };
+  return D[chave] ? svg(`<svg viewBox="0 0 400 220" role="img" aria-label="Ilustração de uma paisagem">${D[chave]}</svg>`, { class: 'paisagem' }) : null;
+}
+const FIGURAS = { '': 'Sem imagem', montanha: 'Montanha', ilha: 'Ilha', vulcao: 'Vulcão', duna: 'Dunas', planalto: 'Planalto', planicie: 'Planície', canion: 'Cânion', falesia: 'Falésia', meandro: 'Meandros', delta: 'Delta', peninsula: 'Península', arquipelago: 'Arquipélago' };
+
+/* ===== qr code ===== */
+// Gerador de QR (modo byte, correção M, versões 1 a 10), sem bibliotecas.
+function matrizQr(texto) {
+  const dados = new TextEncoder().encode(texto);
+  const ECC = [10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLOCOS = [1, 1, 1, 2, 2, 4, 4, 4, 5, 5], TOTAL = [26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+  const ALINHA = [[], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]];
+  let v = 0, cap = 0, bitsTam = 8;
+  for (; v < 10; v++) { cap = TOTAL[v] - ECC[v] * BLOCOS[v]; bitsTam = v < 9 ? 8 : 16; if (4 + bitsTam + dados.length * 8 <= cap * 8) break; }
+  if (v === 10) return null;
+  const bits = [];
+  const por = (n, t) => { for (let i = t - 1; i >= 0; i--) bits.push((n >>> i) & 1); };
+  por(4, 4); por(dados.length, bitsTam); dados.forEach((b) => por(b, 8));
+  por(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  for (let p = 0; cw.length < cap; p ^= 1) cw.push(p ? 17 : 236);
+  const mul = (a, b) => { let r = 0; for (let i = 7; i >= 0; i--) { r = (r << 1) ^ ((r >>> 7) * 0x11d); r ^= ((b >>> i) & 1) * a; } return r & 255; };
+  const grau = ECC[v], ger = new Array(grau).fill(0); ger[grau - 1] = 1;
+  for (let i = 0, raiz = 1; i < grau; i++) { for (let j = 0; j < grau; j++) { ger[j] = mul(ger[j], raiz); if (j + 1 < grau) ger[j] ^= ger[j + 1]; } raiz = mul(raiz, 2); }
+  const resto = (bloco) => { const r = new Array(grau).fill(0); for (const b of bloco) { const f = b ^ r.shift(); r.push(0); ger.forEach((g, i) => (r[i] ^= mul(g, f))); } return r; };
+  const n = BLOCOS[v], curto = Math.floor(cap / n), longos = cap % n, blocos = [], corr = [];
+  for (let i = 0, p = 0; i < n; i++) { const t = curto + (i >= n - longos ? 1 : 0); blocos.push(cw.slice(p, p + t)); corr.push(resto(blocos[i])); p += t; }
+  const final = [];
+  for (let i = 0; i <= curto; i++) blocos.forEach((b) => i < b.length && final.push(b[i]));
+  for (let i = 0; i < grau; i++) corr.forEach((c) => final.push(c[i]));
+  const ver = v + 1, tam = ver * 4 + 17;
+  const m = Array.from({ length: tam }, () => new Array(tam).fill(false)), fixo = Array.from({ length: tam }, () => new Array(tam).fill(false));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < tam && y < tam) { m[y][x] = !!c; fixo[y][x] = true; } };
+  for (let i = 0; i < tam; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [tam - 4, 3], [3, tam - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)); set(cx + dx, cy + dy, d !== 2 && d !== 4); }
+  const al = ALINHA[v];
+  al.forEach((cy, i) => al.forEach((cx, j) => { if ((!i && !j) || (!i && j === al.length - 1) || (i === al.length - 1 && !j)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  // formato: correção M (00) e máscara 0
+  let r = 0; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+  const fmt = (r & 1023) ^ 0x5412, bit = (x, i) => (x >>> i) & 1;
+  for (let i = 0; i <= 5; i++) set(8, i, bit(fmt, i));
+  set(8, 7, bit(fmt, 6)); set(8, 8, bit(fmt, 7)); set(7, 8, bit(fmt, 8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, bit(fmt, i));
+  for (let i = 0; i < 8; i++) set(tam - 1 - i, 8, bit(fmt, i));
+  for (let i = 8; i < 15; i++) set(8, tam - 15 + i, bit(fmt, i));
+  set(8, tam - 8, true);
+  if (ver >= 7) { let e = ver; for (let i = 0; i < 12; i++) e = (e << 1) ^ ((e >>> 11) * 0x1f25); const vi = (ver << 12) | e; for (let i = 0; i < 18; i++) { const a = tam - 11 + (i % 3), b = Math.floor(i / 3); set(a, b, bit(vi, i)); set(b, a, bit(vi, i)); } }
+  let k = 0;
+  for (let dir = tam - 1; dir >= 1; dir -= 2) {
+    if (dir === 6) dir = 5;
+    for (let i = 0; i < tam; i++) for (let j = 0; j < 2; j++) {
+      const x = dir - j, y = ((dir + 1) & 2) === 0 ? tam - 1 - i : i;
+      if (fixo[y][x]) continue;
+      let c = k < final.length * 8 ? (final[k >>> 3] >>> (7 - (k & 7))) & 1 : 0; k++;
+      if ((x + y) % 2 === 0) c ^= 1;
+      m[y][x] = !!c;
+    }
+  }
+  return m;
+}
+function qrCode(texto) {
+  const m = matrizQr(texto);
+  if (!m) return null;
+  const t = m.length + 8;
+  const d = m.map((l, y) => l.map((c, x) => (c ? `M${x + 4} ${y + 4}h1v1h-1z` : '')).join('')).join('');
+  return svg(`<svg viewBox="0 0 ${t} ${t}" shape-rendering="crispEdges" role="img" aria-label="QR code para entrar na sala"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`, { class: 'qr' });
+}
+
+/* ===== lobby (acampamento andável) ===== */
+const GESTOS = ['👋', '😂', '🔥', '❓', '😎', '❤️'];
+const cenarioLobby = () => svg('<svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="200" fill="#bae6fd"/><path d="M0 95 70 25l60 60 55-55 85 75 50-55 80 60v100H0z" fill="#64748b"/><path d="m52 43 18-18 17 17-10-3-8 7-8-6zM167 48l18-18 20 18-12-2-8 7-8-8z" fill="#fff"/><path d="M0 92q100-18 200 0t200-2v110H0z" fill="#65a30d"/><path d="M175 200q50-40 10-65t25-43" fill="none" stroke="#d6b27a" stroke-width="20" opacity=".8"/></svg>', { class: 'fundo' });
+
+// controlar: URL do lobby do aluno (ou null para o professor, que só assiste).
+function criarLobby({ buscar, controlar, aoStatus, aoRemover }) {
+  const chao = el('div', { class: 'campo', tabindex: 0, 'aria-label': 'Acampamento: toque para andar ou use as setas' }, cenarioLobby(),
+    [['⛺', 12, 52], ['🔥', 50, 70], ['⛺', 86, 56], ['🌲', 4, 78], ['🌲', 95, 82], ['🚩', 70, 47]].map(([i, x, y]) => el('span', { class: 'objeto', style: `left:${x}%;top:${y}%;z-index:${y}` }, i)));
+  const contador = el('strong', {}, 'Montando acampamento…');
+  const bonecos = new Map(), teclas = new Set();
+  let eu = null, alvo = null, gesto = null, vivo = true, quadro, timer, antes = performance.now(), conhecidos = null;
+  const posicionar = (b, x, y) => { b.no.style.left = x + '%'; b.no.style.top = y + '%'; b.no.style.zIndex = Math.round(y); };
+  const criar = (j) => {
+    const corpo = el('div', { class: 'corpo' }), balao = el('span', { class: 'balao' }), nome = el('span', { class: 'nome' });
+    const no = el('div', { class: 'jogador' + (j.eu ? ' eu' : '') }, balao, corpo, nome);
+    if (aoRemover) { no.classList.add('removivel'); no.onclick = () => confirm(`Remover ${j.nome} da sala?`) && aoRemover(j.chave); }
+    chao.append(no);
+    return { no, corpo, balao, nome, desenho: '' };
+  };
+  const atualizar = (d) => {
+    const vistos = new Set();
+    let online = 0, novos = false;
+    for (const j of d.jogadores) {
+      vistos.add(j.chave); if (j.online) online++;
+      let b = bonecos.get(j.chave);
+      if (!b) { b = criar(j); bonecos.set(j.chave, b); posicionar(b, j.x, j.y); if (conhecidos) novos = true; }
+      const desenho = JSON.stringify(j.avatar);
+      if (desenho !== b.desenho) { b.desenho = desenho; b.corpo.replaceChildren(bonequinho(j.avatar, 46)); }
+      b.nome.textContent = j.nome + (j.eu ? ' (você)' : '');
+      b.balao.textContent = j.gesto != null ? GESTOS[j.gesto] : j.online || j.eu ? '' : '💤';
+      b.balao.hidden = !b.balao.textContent;
+      if (j.eu && controlar) { if (!eu) { eu = { b, x: j.x, y: j.y }; posicionar(b, j.x, j.y); } }
+      else { const andou = b.no.style.left !== j.x + '%' || b.no.style.top !== j.y + '%'; b.no.classList.toggle('andando', andou); posicionar(b, j.x, j.y); }
+    }
+    for (const [k, b] of bonecos) if (!vistos.has(k)) { b.no.remove(); bonecos.delete(k); }
+    if (novos) Som.tocar('entrou');
+    conhecidos = true;
+    contador.textContent = `🏕️ ${d.jogadores.length} alpinista(s) na sala • ${online} online`;
+  };
+  const sincronizar = async () => {
+    if (!vivo) return;
+    try {
+      const corpo = controlar ? { x: eu?.x, y: eu?.y, gesto } : null;
+      gesto = null;
+      const d = await buscar(corpo);
+      if (!vivo) return;
+      atualizar(d);
+      aoStatus?.(d);
+    } catch (e) { if (vivo) contador.textContent = '📡 ' + e.message; }
+    if (vivo) timer = setTimeout(sincronizar, controlar ? 800 : 1000);
+  };
+  const andar = (agora) => {
+    if (!vivo) return;
+    const dt = Math.min(0.05, (agora - antes) / 1000); antes = agora;
+    if (eu) {
+      let dx = (teclas.has('d') ? 1 : 0) - (teclas.has('a') ? 1 : 0), dy = (teclas.has('s') ? 1 : 0) - (teclas.has('w') ? 1 : 0);
+      if (dx || dy) alvo = null;
+      else if (alvo) { dx = alvo.x - eu.x; dy = alvo.y - eu.y; if (Math.hypot(dx, dy) < 0.8) { alvo = null; dx = dy = 0; } }
+      const d = Math.hypot(dx, dy);
+      if (d) { eu.x = Math.min(97, Math.max(3, eu.x + (dx / d) * 30 * dt)); eu.y = Math.min(96, Math.max(48, eu.y + (dy / d) * 30 * dt)); posicionar(eu.b, eu.x, eu.y); }
+      eu.b.no.classList.toggle('andando', !!d);
+    }
+    quadro = requestAnimationFrame(andar);
+  };
+  const TECLAS = { arrowleft: 'a', arrowright: 'd', arrowup: 'w', arrowdown: 's', a: 'a', d: 'd', w: 'w', s: 's' };
+  const apertar = (e) => { const k = TECLAS[e.key.toLowerCase()]; if (!k || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; e.preventDefault(); teclas.add(k); };
+  const soltar = (e) => teclas.delete(TECLAS[e.key.toLowerCase()]);
+  const limparTeclas = () => teclas.clear();
+  if (controlar) {
+    chao.addEventListener('pointerdown', (e) => { const r = chao.getBoundingClientRect(); alvo = { x: Math.min(97, Math.max(3, ((e.clientX - r.left) / r.width) * 100)), y: Math.min(96, Math.max(48, ((e.clientY - r.top) / r.height) * 100)) }; });
+    addEventListener('keydown', apertar); addEventListener('keyup', soltar); addEventListener('blur', limparTeclas);
+    quadro = requestAnimationFrame(andar);
+  }
+  const parar = () => { vivo = false; clearTimeout(timer); cancelAnimationFrame(quadro); removeEventListener('keydown', apertar); removeEventListener('keyup', soltar); removeEventListener('blur', limparTeclas); };
+  aoSair(parar);
+  const barra = controlar && el('div', { class: 'linha gestos' }, GESTOS.map((g, i) => el('button', { type: 'button', 'aria-label': 'Reagir ' + g, onclick: () => { gesto = i; if (eu) { eu.b.balao.textContent = g; eu.b.balao.hidden = false; } Som.tocar('clique'); } }, g)));
+  sincronizar();
+  return { no: el('div', { class: 'lobby' }, contador, chao, barra, controlar && el('p', { class: 'pequeno' }, 'Toque no chão para andar (ou use as setas / WASD).'), aoRemover && el('p', { class: 'pequeno' }, 'Nome inadequado? Clique no bonequinho para remover.')), parar };
+}
+
 /* ===== jogos ===== */
 const CONTROLES = {
   temperatura: ['🌡️ Temperatura média', -30, 45, '°C', 10], umidade: ['💧 Umidade / chuva', 0, 100, '%', 50],
@@ -182,7 +488,7 @@ const BARRAS = { eco: '💰 Economia', amb: '🌳 Meio Ambiente', soc: '👥 Soc
 
 // Monta a área de resposta de cada tipo de desafio.
 function desafio(q, enviar) {
-  if (q.tipo === 'QUIZ') return { no: el('div', { class: 'alternativas' }, q.alternativas.map((a, i) => el('button', { onclick: (e) => { e.currentTarget.classList.add('sel'); enviar({ opcao: i }); } }, a))) };
+  if (q.tipo === 'QUIZ') return { no: el('div', {}, q.figura && paisagemSvg(q.figura), el('div', { class: 'alternativas' }, q.alternativas.map((a, i) => el('button', { onclick: (e) => { e.currentTarget.classList.add('sel'); enviar({ opcao: i }); } }, a)))) };
   if (q.tipo === 'CRISIS_CARTA') return { no: el('div', { class: 'alternativas' }, q.opcoes.map((a, i) => el('button', { onclick: () => enviar({ opcao: i }) }, '🃏 ' + a))) };
   if (q.tipo === 'PIN_MAPA') {
     let ponto = null;
@@ -218,7 +524,7 @@ function cenario(e) {
     const f = e.total ? e.indice / e.total : 0;
     const m = el('div', { class: 'montanha' });
     m.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,100 92,18 100,30 100,100" fill="#1E3A8A" opacity=".85"/></svg>';
-    m.append(el('span', { class: 'alpinista', style: `left:${6 + f * 84}%;bottom:${e.ravina ? 0 : 4 + f * 52}%` }, e.ravina ? '🕳️' : '🧗'), el('span', { class: 'alpinista', style: 'left:92%;bottom:62%' }, '🚩'));
+    m.append(el('span', { class: 'alpinista', style: `left:${6 + f * 84}%;bottom:${e.ravina ? 0 : 4 + f * 52}%` }, e.ravina ? '🕳️' : bonequinho(e.avatar, 34, App.eu?.itens || [])), el('span', { class: 'alpinista', style: 'left:92%;bottom:62%' }, '🚩'));
     partes.push(m);
   }
   if (e.barras) partes.push(el('div', { class: 'grade' }, Object.entries(BARRAS).map(([k, n]) => el('div', {}, `${n}: ${e.barras[k]}`, el('div', { class: 'barra' }, el('i', { style: `width:${e.barras[k]}%` }))))));
@@ -234,9 +540,63 @@ function textoResultado(r, q) {
   if (r.efeitos) linhas.push(Object.entries(BARRAS).map(([k, n]) => `${n} ${r.efeitos[k] >= 0 ? '+' : ''}${r.efeitos[k]}`).join(' • '));
   if (r.custo != null) linhas.push(`Sua rota: $${r.custo} em ${r.dias} dias.`);
   if (r.ganho) linhas.push(`⛰️ +${r.ganho} m`);
+  if (r.bonus) linhas.push(`🔥 Combo de ${r.combo} acertos seguidos: +${r.bonus} m de bônus!`);
   if (r.caiu) linhas.push('🕳️ Dois erros seguidos: você escorregou para a Ravina (−200 m). Acerte 3 perguntas seguidas para sair!');
   if (r.resgatado) linhas.push('🪢 Resgate concluído! De volta à trilha.');
   return linhas;
+}
+
+// Sala de espera andável, com troca de visual.
+function telaEspera(id, token, e, carregar) {
+  let avatar = e.avatar, indo = false, salvando;
+  const lobby = criarLobby({
+    controlar: true,
+    buscar: (corpo) => api(`/partidas/${id}/lobby`, { token, corpo }),
+    aoStatus: (d) => { if (d.status !== 'AGUARDANDO' && !indo) { indo = true; Som.tocar('combo'); carregar(); } },
+  });
+  const editor = editorAvatar(avatar, (a) => { clearTimeout(salvando); salvando = setTimeout(() => api(`/partidas/${id}/avatar`, { token, corpo: { avatar: a } }).catch((x) => avisar(x.message)), 400); }, App.eu?.itens || []);
+  const vestiario = el('div', { class: 'cartao' }, editor.no); vestiario.hidden = true;
+  const url = `${location.origin}/#/entrar/${e.pin}`;
+  tela(el('div', { class: 'cartao' }, el('h1', {}, e.modo === 'DUELO' ? '⚔️ Arena do duelo' : '⛺ Acampamento base'),
+    el('p', {}, e.modo === 'DUELO' ? `${e.nome}, mande o código para um colega. O duelo começa quando ele entrar!` : `${e.nome}, você está dentro! Espere o professor iniciar a escalada.`),
+    e.modo === 'DUELO' && el('div', { class: 'entrada' }, el('div', { class: 'codigo' }, e.pin), qrCode(url)),
+    lobby.no, el('p', {}, botao('👕 Customizar alpinista', () => { vestiario.hidden = !vestiario.hidden; }, 'terra'))), vestiario, link('Sair', App.eu ? '#/aluno' : '#/', 'claro'));
+}
+
+function listaRevisao(revisao) {
+  if (!revisao?.length) return el('div', { class: 'cartao certo' }, el('strong', {}, '✨ Nada para revisar: nenhum erro!'));
+  return el('div', {}, el('h2', {}, '🔁 Revisão dos erros'), revisao.map((r) => el('div', { class: 'cartao errado' }, el('p', { class: 'pequeno' }, r.tema), r.figura && el('div', { class: 'mini' }, paisagemSvg(r.figura)), el('strong', {}, r.enunciado), r.gabarito && el('p', {}, '✅ Resposta: ' + r.gabarito), el('p', {}, r.explicacao))));
+}
+const cartoesMedalhas = (ids) => el('div', { class: 'grade' }, ids.filter((m) => App.meta.medalhas[m]).map((m) => { const [i, n, d] = App.meta.medalhas[m]; return el('div', { class: 'cartao certo' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)); }));
+
+async function telaFim(id, token, e) {
+  const v = App.versao;
+  const voltar = el('p', {}, link(e.jogo === 'trilha' ? 'Voltar à trilha' : 'Voltar ao início', e.jogo === 'trilha' ? '#/trilha' : App.eu ? '#/aluno' : '#/', 'claro'));
+  const venceu = e.ponte && e.ponte.voce > e.ponte.rival, empate = e.ponte && e.ponte.voce === e.ponte.rival;
+  const passou = e.jogo === 'trilha' && e.acertos >= Math.ceil(e.total * 0.6);
+  const titulo = e.jogo === 'trilha' ? (passou ? '🚩 Fase conquistada!' : '🥶 Quase! Acerte 60% para subir') : e.ponte ? (venceu ? '🏆 Você venceu o duelo!' : empate ? '🤝 Empate no abismo' : '🤖 O rival venceu desta vez') : '🏁 Fim da expedição';
+  const topo = el('div');
+  tela(el('div', { class: 'cartao entrada' }, bonequinho(e.avatar || App.eu?.avatar, 80, App.eu?.itens || []), el('div', {}, el('h1', {}, titulo), el('p', { class: 'codigo' }, e.altitude + ' m'),
+    el('p', {}, `✅ ${e.acertos} acertos • ❌ ${e.erros} erros • 🕳️ ${e.quedas} quedas • 🔥 maior combo: ${e.maxCombo}`),
+    App.eu ? el('p', {}, `💎 +${e.quartzo} Cristais de Quartzo`) : el('p', { class: 'pequeno' }, 'Crie uma conta para guardar cristais, medalhas e carimbos.'))),
+    topo, e.medalhas.length ? [el('h2', {}, '🏅 Medalhas desta partida'), cartoesMedalhas(e.medalhas)] : null, listaRevisao(e.revisao), voltar);
+  if (passou || venceu) { confete(); Som.tocar('vitoria'); }
+  if (!e.modo) return;
+  const olhar = async () => {
+    const p = await api(`/partidas/${id}/podio`, { token });
+    if (v !== App.versao) return false;
+    if (!p.finalizada) {
+      topo.replaceChildren(el('div', { class: 'cartao' }, el('strong', {}, p.modo === 'DUELO' ? '⏳ Esperando o adversário terminar…' : `📍 Posição provisória: ${p.posicao}º de ${p.total}`), el('p', { class: 'pequeno' }, p.modo === 'DEVER_CASA' ? 'O resultado final sai no fim do prazo.' : 'O pódio aparece quando a expedição for encerrada.')));
+      return p.modo !== 'DEVER_CASA';
+    }
+    const ganhou = p.modo === 'DUELO' ? p.posicao === 1 : p.equipes ? p.equipes[0]?.equipe === p.equipe : p.posicao <= 3;
+    const empatou = p.modo === 'DUELO' && p.top.length === 2 && p.top[0].altitude === p.top[1].altitude;
+    topo.replaceChildren(el('div', { class: 'cartao' }, el('h2', {}, p.modo === 'DUELO' ? (empatou ? '🤝 Duelo empatado!' : ganhou ? '⚔️ Você venceu o duelo!' : '⚔️ Seu adversário venceu') : `🏆 Pódio — você ficou em ${p.posicao}º`), podio(p.top, p.equipes)));
+    if (ganhou || empatou) confete();
+    Som.tocar('vitoria');
+    return false;
+  };
+  if (await olhar()) repetir(olhar, 3000);
 }
 
 async function telaPartida(id) {
@@ -247,19 +607,13 @@ async function telaPartida(id) {
     App.limpezas.splice(0).forEach((f) => f()); v = ++App.versao;
     const e = await api('/partidas/' + id, { token });
     if (v !== App.versao) return;
-    if (e.aguardando) {
-      tela(el('div', { class: 'cartao' }, el('h1', {}, '⛺ Acampamento base'), el('p', {}, `${e.nome}, você está dentro! Espere o professor iniciar a escalada.`)));
-      return repetir(async () => { const n = await api('/partidas/' + id, { token }); if (!n.aguardando) { carregar(); return false; } }, 2500);
-    }
+    if (e.aguardando) return telaEspera(id, token, e, carregar);
+    if (e.fim || !e.questao) return telaFim(id, token, e);
     const voltar = link('Voltar ao início', App.eu ? '#/aluno' : '#/', 'claro');
-    if (e.fim || !e.questao) {
-      const venceu = e.ponte && e.ponte.voce > e.ponte.rival;
-      const empate = e.ponte && e.ponte.voce === e.ponte.rival;
-      return tela(el('div', { class: 'cartao' }, el('h1', {}, e.ponte ? (venceu ? '🏆 Você venceu o duelo!' : empate ? '🤝 Empate no abismo' : '🤖 O rival venceu desta vez') : '🏁 Fim da expedição'),
-        el('p', { class: 'codigo' }, e.altitude + ' m'), el('p', {}, `✅ ${e.acertos} acertos • ❌ ${e.erros} erros • 🕳️ ${e.quedas} quedas`),
-        App.eu ? el('p', {}, `💎 +${e.quartzo} Cristais de Quartzo`) : el('p', { class: 'pequeno' }, 'Crie uma conta para guardar cristais e carimbos.'), voltar));
-    }
     const q = e.questao;
+    const placarDuelo = e.modo === 'DUELO' && el('div', { class: 'cartao linha' });
+    const pintarDuelo = (n) => { if (placarDuelo && n.rival) placarDuelo.replaceChildren(bonequinho(n.avatar, 32), el('strong', {}, `Você: ${n.altitude} m`), el('span', {}, '⚔️'), bonequinho(n.rival.avatar, 32), el('strong', {}, `${n.rival.nome}: ${n.rival.altitude} m`), el('span', { class: 'pequeno' }, n.rival.fim ? '(terminou)' : `(${n.rival.respondidas} respondidas)`)); };
+    pintarDuelo(e);
     let enviado = false, relogio;
     const cron = el('span', { class: 'selo' });
     const area = el('div');
@@ -271,6 +625,7 @@ async function telaPartida(id) {
       try {
         const { resultado: r } = await api(`/partidas/${id}/responder`, { token, corpo: { passo: e.passo, resposta } });
         if (v !== App.versao) return;
+        Som.tocar(r.certo ? (r.bonus ? 'combo' : 'acerto') : 'erro');
         if (r.alvo && d.mapa) d.mapa.alvo(r.alvo);
         const caixa = el('div', { class: 'cartao ' + (r.certo ? 'certo' : 'errado'), role: 'status' }, el('h2', {}, r.certo ? '✅ Mandou bem!' : '❌ Não foi dessa vez'), textoResultado(r, q).map((t) => el('p', {}, t)), el('p', {}, r.explicacao), botao('Continuar ➜', carregar));
         area.after(caixa); caixa.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -278,16 +633,18 @@ async function telaPartida(id) {
     };
     const d = desafio(q, enviar);
     area.append(d.no);
-    tela(el('div', { class: 'linha' }, el('span', { class: 'selo' }, `⛰️ ${e.altitude} m`), el('span', { class: 'selo' }, `Desafio ${Math.min(e.indice + 1, e.total)}/${e.total}`), e.equipe && el('span', { class: 'selo' }, 'Cordada ' + e.equipe), cron),
+    tela(el('div', { class: 'linha' }, el('span', { class: 'selo' }, `⛰️ ${e.altitude} m`), el('span', { class: 'selo' }, `Desafio ${Math.min(e.indice + 1, e.total)}/${e.total}`), e.equipe && el('span', { class: 'selo' }, 'Cordada ' + e.equipe), e.combo >= 2 && el('span', { class: 'selo combo' }, `🔥 Combo x${e.combo}`), cron),
+      placarDuelo,
       e.ravina && el('div', { class: 'ravina' }, `🕳️ Você está na Ravina! Resgate: ${e.ravina.acertos}/3 acertos seguidos`),
       cenario(e), el('div', { class: 'cartao' }, el('p', { class: 'pequeno' }, `${q.tema} • BNCC ${q.bncc}`), q.chefe && el('p', { class: 'selo' }, '👑 Pico Chefe: vale o dobro!'), el('h2', {}, q.enunciado), area), voltar);
     if (e.restante != null) {
       const fim = Date.now() + e.restante * 1000;
-      const bater = () => { const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); cron.textContent = `⏱️ ${s}s`; if (!s) enviar({ pulou: true }); };
+      let ultimo;
+      const bater = () => { const s = Math.max(0, Math.ceil((fim - Date.now()) / 1000)); cron.textContent = `⏱️ ${s}s`; if (s !== ultimo && s > 0 && s <= 5) Som.tocar('tique'); ultimo = s; if (!s) enviar({ pulou: true }); };
       relogio = setInterval(bater, 500); aoSair(parar); bater();
     }
     // Se o professor encerrar a sala, o aluno vê o resultado.
-    if (e.sessao === 'EM_ANDAMENTO') repetir(async () => { if (enviado) return false; const n = await api('/partidas/' + id, { token }); if (n.fim) { parar(); carregar(); return false; } }, 5000);
+    if (e.sessao === 'EM_ANDAMENTO') repetir(async () => { if (enviado && !placarDuelo) return false; const n = await api('/partidas/' + id, { token }); pintarDuelo(n); if (n.fim && !enviado) { parar(); carregar(); return false; } }, placarDuelo ? 3000 : 5000);
   };
   await carregar();
 }
@@ -326,7 +683,7 @@ function cartaoExp(e, minha, recarregar) {
 async function visualizar(id) {
   const v = App.versao;
   const e = await api('/expedicoes/' + id); if (v !== App.versao) return;
-  painel('explorar', el('h1', {}, e.titulo), e.questoes.map((q, i) => el('div', { class: 'cartao' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), el('p', {}, `${i + 1}. ${q.enunciado}`), el('p', { class: 'pequeno' }, `${q.tema} • ${q.bncc} — ${q.explicacao}`))), botao('Voltar', () => telaProf('explorar'), 'claro'));
+  painel('explorar', el('h1', {}, e.titulo), e.questoes.map((q, i) => el('div', { class: 'cartao' }, el('span', { class: 'selo' }, TIPOS[q.tipo]), el('p', {}, `${i + 1}. ${q.enunciado}`), q.params.figura && el('div', { class: 'mini' }, paisagemSvg(q.params.figura)), el('p', { class: 'pequeno' }, `${q.tema} • ${q.bncc} — ${q.explicacao}`))), botao('Voltar', () => telaProf('explorar'), 'claro'));
 }
 
 async function telaProf(aba = 'explorar') {
@@ -365,23 +722,46 @@ async function telaProf(aba = 'explorar') {
 
 const tabela = (cab, linhas) => el('div', { class: 'tabela' }, el('table', {}, el('thead', {}, el('tr', {}, cab.map((c) => el('th', {}, c)))), el('tbody', {}, linhas.map((l) => el('tr', {}, l.map((c) => el('td', {}, c instanceof Node ? c : String(c))))))));
 const placar = (s) => s.equipes?.length ? tabela(['#', 'Cordada', 'Membros', 'Altitude média'], s.equipes.map((e, i) => [i + 1, 'Cordada ' + e.equipe, e.membros.join(', '), e.altitude + ' m']))
-  : tabela(['#', 'Alpinista', 'Altitude', 'Acertos', 'Erros', 'Quedas'], s.lista.map((p, i) => [i + 1, p.nome + (p.fim ? ' 🏁' : ''), p.altitude + ' m', p.acertos, p.erros, p.quedas]));
+  : tabela(['#', 'Alpinista', 'Altitude', 'Acertos', 'Erros', 'Quedas'], s.lista.map((p, i) => [i + 1, el('span', { class: 'linha' }, bonequinho(p.avatar, 26), p.nome + (p.fim ? ' 🏁' : '')), p.altitude + ' m', p.acertos, p.erros, p.quedas]));
 
 async function telaSala(id) {
   const v = App.versao;
-  let anterior = '';
+  let anterior = '', lobby = null, festejado = false, primeira = true;
+  aoSair(() => document.body.classList.remove('telao'));
+  const telao = async () => {
+    const ligar = !document.body.classList.contains('telao');
+    document.body.classList.toggle('telao', ligar);
+    try { if (ligar) await document.documentElement.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* sem tela cheia */ }
+  };
   const desenhar = async () => {
     const s = await api('/sessoes/' + id); if (v !== App.versao) return false;
     const chave = JSON.stringify(s);
     if (chave !== anterior) {
       anterior = chave;
       const url = `${location.origin}/#/entrar/${s.pin}`;
-      tela(el('h1', {}, s.titulo), el('div', { class: 'cartao' }, el('p', {}, 'Entre na expedição pelo celular ou computador: ', el('strong', {}, url)), el('div', { class: 'codigo' }, s.pin),
-        el('div', { class: 'linha' }, botao('Copiar link', async () => { await navigator.clipboard.writeText(url); avisar('Link copiado!'); }, 'claro'),
-          s.status === 'AGUARDANDO' && botao('▶️ Iniciar escalada', async () => { await api(`/sessoes/${id}/iniciar`, { metodo: 'POST' }); await desenhar(); }, 'verde'),
-          s.status !== 'FINALIZADA' && botao('Encerrar', async () => { if (confirm('Encerrar a expedição para todos?')) { await api(`/sessoes/${id}/encerrar`, { metodo: 'POST' }); await desenhar(); } }, 'perigo'),
-          link('Relatório', '#/relatorio/' + id, 'claro')), s.expira && el('p', {}, 'Prazo: ' + new Date(s.expira).toLocaleString('pt-BR'))),
-        el('div', { class: 'cartao' }, s.status === 'AGUARDANDO' ? [el('h2', {}, `Alpinistas no acampamento base (${s.lista.length})`), el('div', { class: 'fichas' }, s.lista.map((p) => el('span', {}, '🧗 ' + p.nome)))] : [el('h2', {}, '🏆 Ranking de altitude'), placar(s)]));
+      if (s.status === 'AGUARDANDO') lobby ||= criarLobby({ buscar: () => api(`/sessoes/${id}/lobby`), aoRemover: async (k) => { await api(`/sessoes/${id}/jogadores/${k}`, { metodo: 'DELETE' }); desenhar(); } });
+      else if (lobby) { lobby.parar(); lobby = null; }
+      const compartilhar = 'https://classroom.google.com/share?' + new URLSearchParams({ url, title: `Montanhas e Ravinas — ${s.titulo} (código ${s.pin})` });
+      const controles = el('div', { class: 'linha' },
+        s.status === 'AGUARDANDO' && botao('▶️ Iniciar escalada', async () => { await api(`/sessoes/${id}/iniciar`, { metodo: 'POST' }); Som.tocar('combo'); await desenhar(); }, 'verde'),
+        s.status !== 'FINALIZADA' && botao('🏆 Encerrar e mostrar pódio', async () => { if (confirm('Encerrar a expedição para todos?')) { await api(`/sessoes/${id}/encerrar`, { metodo: 'POST' }); await desenhar(); } }, 'perigo'),
+        botao('📺 Modo telão', telao, 'terra'), botao('Copiar link', async () => { await navigator.clipboard.writeText(url); avisar('Link copiado!'); }, 'claro'),
+        el('a', { class: 'btn claro fora-telao', href: compartilhar, target: '_blank', rel: 'noopener' }, '🏫 Google Classroom'), el('a', { class: 'btn claro fora-telao', href: '#/relatorio/' + id }, 'Relatório'));
+      let corpo;
+      if (s.status === 'AGUARDANDO') corpo = [el('div', { class: 'cartao entrada' }, el('div', {}, el('p', {}, 'Aponte a câmera para o QR code ou entre em'), el('p', {}, el('strong', {}, url)), el('div', { class: 'codigo' }, s.pin)), qrCode(url)), el('div', { class: 'cartao' }, controles, lobby.no)];
+      else if (s.status === 'FINALIZADA') {
+        const ruins = s.questoes.filter((q) => q.erros).slice(0, 3);
+        corpo = [el('div', { class: 'cartao' }, controles, s.lista.length ? [el('h2', {}, '🏆 Pódio'), podio(s.lista, s.equipes)] : el('p', {}, 'Ninguém participou.')),
+          ruins.length ? el('div', { class: 'cartao' }, el('h2', {}, '🪤 Pegadinhas da turma'), ruins.map((q) => el('div', { class: 'cartao errado' }, el('strong', {}, q.enunciado), el('p', {}, `${q.taxaErro}% erraram`), q.gabarito && el('p', {}, '✅ Resposta: ' + q.gabarito), el('p', {}, q.explicacao)))) : null,
+          el('div', { class: 'cartao' }, el('h2', {}, 'Classificação completa'), placar(s))];
+        if (!festejado && !primeira && s.lista.length) { confete(180); Som.tocar('vitoria'); }
+        festejado = true;
+      } else {
+        const todosFim = s.lista.length && s.lista.every((p) => p.fim);
+        corpo = el('div', { class: 'cartao' }, controles, el('p', {}, `Código ${s.pin}`), todosFim && el('p', { class: 'selo' }, '✅ Todos terminaram! Hora do pódio.'), el('h2', {}, '🏆 Ranking de altitude'), placar(s));
+      }
+      primeira = false;
+      tela(el('h1', {}, s.titulo), s.expira && el('p', {}, 'Prazo: ' + new Date(s.expira).toLocaleString('pt-BR')), corpo);
     }
     return s.status !== 'FINALIZADA';
   };
@@ -425,8 +805,11 @@ function editorQuestao(q, remover) {
     const p = q.params || { alternativas: ['', '', '', ''], correta: 0 };
     const nome = 'c' + Math.random();
     const ops = [0, 1, 2, 3, 4, 5].slice(0, Math.max(4, p.alternativas.length)).map((i) => ({ r: el('input', { type: 'radio', name: nome, checked: i === p.correta }), t: entrada(p.alternativas[i], { placeholder: 'Alternativa ' + (i + 1) }) }));
-    params = el('div', {}, el('p', { class: 'pequeno' }, 'Marque a bolinha da alternativa correta.'), ops.map((o) => el('div', { class: 'linha' }, o.r, el('div', { style: 'flex:1' }, o.t))));
-    ler = () => { const cheias = ops.filter((o) => o.t.value.trim()); const c = cheias.findIndex((o) => o.r.checked); if (c < 0) throw new Error('Marque uma alternativa correta preenchida.'); return { alternativas: cheias.map((o) => o.t.value), correta: c }; };
+    const figura = seletor(FIGURAS, p.figura || ''), amostra = el('div', { class: 'mini' });
+    const mostrar = () => amostra.replaceChildren(...[paisagemSvg(figura.value)].filter(Boolean));
+    figura.onchange = mostrar; mostrar();
+    params = el('div', {}, campo('Ilustração (opcional)', figura), amostra, el('p', { class: 'pequeno' }, 'Marque a bolinha da alternativa correta.'), ops.map((o) => el('div', { class: 'linha' }, o.r, el('div', { style: 'flex:1' }, o.t))));
+    ler = () => { const cheias = ops.filter((o) => o.t.value.trim()); const c = cheias.findIndex((o) => o.r.checked); if (c < 0) throw new Error('Marque uma alternativa correta preenchida.'); return { alternativas: cheias.map((o) => o.t.value), correta: c, figura: figura.value }; };
   } else if (q.tipo === 'PIN_MAPA') {
     const p = q.params || {};
     const lat = entrada(p.lat, { type: 'number', step: 'any' }), lng = entrada(p.lng, { type: 'number', step: 'any' }), raio = entrada(p.raioKm ?? 500, { type: 'number' }), dica = entrada(p.dica);
@@ -477,6 +860,7 @@ function entrarComCodigo(pin = '') {
     ev.preventDefault();
     try {
       const r = await api('/entrar', { corpo: { pin: cod.value, nome: nome.value } });
+      Som.tocar('entrou');
       if (r.token) guardar.por('convidado:' + r.id, r.token);
       location.hash = '#/jogar/' + r.id;
     } catch (e) { avisar(e.message); }
@@ -486,7 +870,7 @@ function entrarComCodigo(pin = '') {
 function telaInicial() {
   tela(el('h1', {}, 'Geografia é uma expedição.'), el('p', {}, 'Acerte para escalar montanhas. Errou duas seguidas? Ravina! Do 1º ano ao Ensino Médio.'),
     entrarComCodigo(), el('p', {}, link(App.eu ? 'Ir para o meu painel' : 'Entrar / Criar Conta', App.eu ? painelDe(App.eu) : '#/login', 'terra')),
-    el('div', { class: 'grade' }, [['🧗', 'A Escalada', 'Suba 200 m a cada acerto.'], ['🕵️', 'Detetive de Coordenadas', 'Crave o pino no mapa.'], ['🧪', 'Engenheiro de Biomas', 'Monte ecossistemas.'], ['🌍', 'Crisis: Gestor Global', 'Decida e equilibre o território.'], ['🌉', 'Ponte sobre a Ravina', 'Duelo contra o rival.'], ['🚢', 'Rota das Mercadorias', 'Logística com orçamento e prazo.']].map(([i, n, d]) => el('div', { class: 'cartao' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)))));
+    el('div', { class: 'grade' }, [['🧗', 'A Escalada', 'Suba 200 m a cada acerto.'], ['🕵️', 'Detetive de Coordenadas', 'Crave o pino no mapa.'], ['🧪', 'Engenheiro de Biomas', 'Monte ecossistemas.'], ['🌍', 'Crisis: Gestor Global', 'Decida e equilibre o território.'], ['🌉', 'Ponte sobre a Ravina', 'Duelo contra o rival.'], ['🚢', 'Rota das Mercadorias', 'Logística com orçamento e prazo.'], ['👁️', 'Olhar de Geógrafo', 'Reconheça paisagens.'], ['⚔️', 'Duelo 1v1', 'Desafie um colega.'], ['🧗', 'Trilha Vertical', 'Suba fase por fase.']].map(([i, n, d]) => el('div', { class: 'cartao' }, el('strong', {}, `${i} ${n}`), el('span', { class: 'pequeno' }, d)))));
 }
 
 function telaLogin(cadastro = false) {
@@ -511,13 +895,46 @@ async function telaAluno() {
   nivel.onchange = () => guardar.por('nivel', nivel.value);
   const turma = el('input', { placeholder: 'Código da turma', 'aria-label': 'Código da turma' });
   const equip = loja.filter((i) => eu.itens.includes(i.id)).map((i) => i.icone).join(' ');
-  tela(el('h1', {}, eu.avatar && el('span', { class: 'avatar', style: 'background:' + eu.avatar.cor }, eu.avatar.roupa + eu.avatar.mochila), ` ${eu.nome} ${equip}`), el('div', { class: 'fichas' }, el('span', {}, `⛰️ ${eu.altitude} m`), el('span', {}, `💎 ${eu.quartzo} quartzos`), el('span', {}, `🏅 Liga ${eu.liga}`)),
-    entrarComCodigo(), el('h2', {}, 'Mini-jogos'), campo('Série', nivel),
-    el('div', { class: 'grade' }, Object.entries(App.meta.jogos).map(([k, j]) => el('div', { class: 'cartao' }, el('strong', {}, j.nome), botao('Jogar', async () => { const r = await api('/partidas', { corpo: { jogo: k, nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'verde')))),
+  tela(el('div', { class: 'linha' }, bonequinho(eu.avatar, 70, eu.itens), el('h1', {}, `${eu.nome} ${equip}`), link('👕 Meu alpinista', '#/avatar', 'terra')), el('div', { class: 'fichas' }, el('span', {}, `⛰️ ${eu.altitude} m`), el('span', {}, `💎 ${eu.quartzo} quartzos`), el('span', {}, `🏅 Liga ${eu.liga}`)),
+    entrarComCodigo(),
+    el('div', { class: 'grade' }, el('div', { class: 'cartao' }, el('strong', {}, '🧗 Trilha Vertical'), el('span', { class: 'pequeno' }, 'Escale a montanha fase por fase.'), link('Abrir trilha', '#/trilha', 'terra')),
+      el('div', { class: 'cartao' }, el('strong', {}, '⚔️ Duelo 1v1'), el('span', { class: 'pequeno' }, 'Crie a arena e chame um colega.'), botao('Criar duelo', async () => { const r = await api('/duelos', { corpo: { nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'perigo'))),
+    el('h2', {}, 'Mini-jogos'), campo('Série', nivel),
+    el('div', { class: 'grade jogos' }, Object.entries(App.meta.jogos).map(([k, j]) => el('div', { class: 'cartao' }, el('strong', {}, j.nome), botao('Jogar', async () => { const r = await api('/partidas', { corpo: { jogo: k, nivel: nivel.value } }); location.hash = '#/jogar/' + r.id; }, 'verde')))),
     el('h2', {}, '🛒 Loja de Equipamentos'), el('div', { class: 'grade' }, loja.map((i) => el('div', { class: 'cartao' }, el('strong', {}, `${i.icone} ${i.nome}`), eu.itens.includes(i.id) ? el('span', { class: 'selo' }, 'Equipado') : botao(`Comprar — 💎 ${i.preco}`, async () => { await api('/loja/comprar', { corpo: { item: i.id } }); telaAluno(); }, 'terra')))),
+    el('h2', {}, '🏅 Medalhas'), eu.medalhas.length ? cartoesMedalhas(eu.medalhas) : el('p', {}, 'Termine uma expedição para ganhar a primeira medalha.'),
     el('h2', {}, '🛂 Passaporte Geográfico'), eu.carimbos.length ? el('div', { class: 'grade' }, eu.carimbos.map((c) => el('div', { class: 'cartao certo' }, el('strong', {}, '📮 ' + c.tema), el('span', { class: 'pequeno' }, c.curiosidade)))) : el('p', {}, 'Acerte tudo de um tema numa partida para ganhar o carimbo.'),
     el('h2', {}, `🏆 Liga ${ligaS.liga} (semana)`), el('div', { class: 'cartao' }, tabela(['#', 'Alpinista', 'Altitude'], ligaS.ranking.map((r, i) => [i + 1, r.nome + (r.eu ? ' (você)' : ''), r.altitude + ' m']))),
     el('h2', {}, '👥 Minhas turmas'), el('div', { class: 'cartao' }, el('p', {}, turmas.map((t) => t.nome).join(', ') || 'Nenhuma ainda.'), el('div', { class: 'linha' }, turma, botao('Entrar na turma', async () => { await api('/turmas/entrar', { corpo: { codigo: turma.value } }); telaAluno(); }, 'claro'))));
+}
+
+async function telaAvatar() {
+  const v = App.versao;
+  const eu = await api('/eu'); if (v !== App.versao) return;
+  const editor = editorAvatar(eu.avatar, null, eu.itens);
+  tela(el('h1', {}, 'Meu alpinista'), el('div', { class: 'cartao' }, editor.no), el('div', { class: 'linha' },
+    botao('Salvar visual', async () => { App.eu = await api('/avatar', { corpo: { avatar: editor.ler() } }); location.hash = '#/aluno'; }, 'verde'), link('Voltar', '#/aluno', 'claro')),
+    el('p', { class: 'pequeno' }, 'Botas, picareta, bússola e drone comprados na loja aparecem no boneco.'));
+}
+
+async function telaTrilha() {
+  const v = App.versao;
+  const eu = await api('/eu'); if (v !== App.versao) return;
+  App.eu = eu;
+  const nivel = seletor(App.meta.niveis, guardar.ler('nivel') || eu.nivel);
+  const mapa = el('div', { class: 'trilha' });
+  const pintar = () => {
+    const feito = eu.trilha[nivel.value] || 0;
+    mapa.replaceChildren(...App.meta.fases.map((f, i) => el('div', { class: 'fase ' + (i < feito ? 'feita' : i === feito ? 'atual' : 'trancada') },
+      el('span', { class: 'icone' }, i > feito ? '🔒' : f.icone), el('div', {}, el('strong', {}, `${i + 1}. ${f.nome}`), el('div', { class: 'pequeno' }, i < feito ? '✅ Conquistada' : i === feito ? 'Você está aqui' : 'Trancada')),
+      i === feito && bonequinho(eu.avatar, 40, eu.itens),
+      i <= feito && botao(i < feito ? 'Refazer' : 'Escalar', async () => { const r = await api('/trilha', { corpo: { nivel: nivel.value, fase: i } }); location.hash = '#/jogar/' + r.id; }, i < feito ? 'claro' : 'verde'))));
+    if (feito >= App.meta.fases.length) mapa.append(el('div', { class: 'cartao certo' }, el('strong', {}, '👑 Cume conquistado!')));
+  };
+  nivel.onchange = () => { guardar.por('nivel', nivel.value); pintar(); };
+  pintar();
+  tela(el('h1', {}, '🧗 Trilha Vertical'), el('p', {}, 'Comece na base e suba. Acerte 60% de uma fase para liberar a próxima.'), campo('Série', nivel), mapa, link('Voltar', '#/aluno', 'claro'));
+  mapa.querySelector('.atual')?.scrollIntoView({ block: 'center' });
 }
 
 const SERIES = ['1º EF', '2º EF', '3º EF', '4º EF', '5º EF', '6º EF', '7º EF', '8º EF', '9º EF', '1º EM', '2º EM', '3º EM'];
@@ -527,32 +944,30 @@ function telaOnboarding() {
   const papel = seletor({ ALUNO: 'Sou Estudante', PROFESSOR: 'Sou Professor' });
   const escola = el('input', { maxLength: 100 }), nivel = seletor(App.meta.niveis, 'f2');
   const series = SERIES.map((s) => ({ s, c: el('input', { type: 'checkbox' }) }));
-  const cor = el('input', { type: 'color', value: '#d97706' });
-  const roupa = seletor({ '🧗': 'Escalador', '🧗‍♀️': 'Escaladora', '🥾': 'Trilheiro' }), mochila = seletor({ '🎒': 'Clássica', '🧳': 'Cargueira', '🗺️': 'Cartógrafa' });
-  const previa = el('div', { class: 'avatar' });
-  const pintar = () => { previa.textContent = roupa.value + mochila.value; previa.style.background = cor.value; };
-  cor.oninput = roupa.onchange = mochila.onchange = pintar; pintar();
+  const editor = editorAvatar(avatarAleatorio());
   const prof = el('div', {}, campo('Escola (opcional)', escola), el('p', {}, 'Séries em que leciona:'), el('div', { class: 'linha' }, series.map((x) => el('label', { class: 'linha' }, x.c, x.s))));
-  const aluno = el('div', {}, campo('Série', nivel), el('h2', {}, 'Seu Avatar Alpinista'), previa, campo('Cor', cor), campo('Roupa', roupa), campo('Mochila', mochila));
+  const aluno = el('div', {}, campo('Série', nivel), el('h2', {}, 'Seu Avatar Alpinista'), editor.no);
   const alternar = () => { prof.hidden = papel.value !== 'PROFESSOR'; aluno.hidden = !prof.hidden; };
   papel.onchange = alternar; alternar();
   tela(el('div', { class: 'cartao' }, el('h1', {}, 'Primeira expedição'), campo('Eu…', papel), prof, aluno, el('p', {}, botao('Começar', async () => {
-    App.eu = await api('/onboarding', { corpo: { papel: papel.value, escola: escola.value, series: series.filter((x) => x.c.checked).map((x) => x.s), nivel: nivel.value, avatar: { cor: cor.value, roupa: roupa.value, mochila: mochila.value } } });
+    App.eu = await api('/onboarding', { corpo: { papel: papel.value, escola: escola.value, series: series.filter((x) => x.c.checked).map((x) => x.s), nivel: nivel.value, avatar: editor.ler() } });
     location.hash = painelDe(App.eu);
   }, 'verde'))));
 }
 
 function menu() {
   const m = document.getElementById('menu');
-  m.replaceChildren(...(App.eu ? [el('a', { href: painelDe(App.eu) }, 'Meu painel'), el('button', { onclick: () => { guardar.por('token', null); App.eu = null; location.hash = '#/'; navegar(); } }, 'Sair')] : [el('a', { href: '#/login' }, 'Entrar / Cadastrar')]));
+  const som = el('button', { 'aria-label': 'Ligar ou desligar o som', onclick: () => { Som.mudo = !Som.mudo; guardar.por('mudo', Som.mudo ? '1' : null); menu(); Som.tocar('acerto'); } }, Som.mudo ? '🔇' : '🔊');
+  m.replaceChildren(som, ...(App.eu ? [el('a', { href: painelDe(App.eu) }, 'Meu painel'), el('button', { onclick: () => { guardar.por('token', null); App.eu = null; location.hash = '#/'; navegar(); } }, 'Sair')] : [el('a', { href: '#/login' }, 'Entrar / Cadastrar')]));
 }
 
 async function navegar() {
   App.limpezas.splice(0).forEach((f) => f()); App.versao++;
   const [rota = '', arg] = location.hash.replace(/^#\//, '').split('/');
+  document.querySelector('.confete')?.remove();
   menu();
   const prof = ['prof', 'sala', 'relatorio', 'estudio'].includes(rota);
-  if ((prof && App.eu?.papel !== 'PROFESSOR') || (rota === 'aluno' && App.eu?.papel !== 'ALUNO')) { location.hash = '#/login'; return; }
+  if ((prof && App.eu?.papel !== 'PROFESSOR') || (['aluno', 'avatar', 'trilha'].includes(rota) && App.eu?.papel !== 'ALUNO')) { location.hash = '#/login'; return; }
   try {
     if (rota === 'oauth') { const r = await api('/oauth/sessao', { metodo: 'POST' }); guardar.por('token', r.token); App.eu = r.usuario; location.hash = painelDe(r.usuario); }
     else if (App.eu && !App.eu.papel) telaOnboarding();
@@ -560,6 +975,8 @@ async function navegar() {
     else if (rota === 'entrar') tela(entrarComCodigo(arg));
     else if (rota === 'jogar') await telaPartida(arg);
     else if (rota === 'aluno') await telaAluno();
+    else if (rota === 'avatar') await telaAvatar();
+    else if (rota === 'trilha') await telaTrilha();
     else if (rota === 'prof') await telaProf(arg);
     else if (rota === 'sala') await telaSala(arg);
     else if (rota === 'relatorio') await telaRelatorio(arg);
