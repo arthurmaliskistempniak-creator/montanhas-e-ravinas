@@ -66,3 +66,17 @@ As questões ficam em `server.js`, no bloco "conteúdo (questões)". Revise gaba
 - Perguntas com ilustrações de paisagens (jogo "Olhar de Geógrafo" e expedição oficial).
 - As posições no acampamento ficam só na memória do servidor, sem gravar no banco.
 
+
+## Novidades da versão 3
+- Acampamento: bichinhos, dancinhas, cenários e clima escolhidos pelo professor, cristais e um baú escondido.
+- Professor: pausar, sortear aluno, títulos no pódio e importação de perguntas coladas como texto.
+- Aluno: poderes (+15s, cortar 2, corda de resgate), eventos surpresa nas salas, modo treino, coleção de figurinhas e mapa-múndi de conquistas.
+- Novos modos: Chefão Iéti (cooperativo), Quiz no chão, Guerra de cordadas e o jogo "Que lugar sou eu?".
+- Correção: o estúdio agora salva Carta de Crise e Rota.
+
+Formato para importar (linha em branco separa; `*` marca a certa; `=` é a explicação):
+
+    Qual é a capital do Brasil?
+    *Brasília
+    Salvador
+    = Capital desde 1960.
